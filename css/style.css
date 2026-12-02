@@ -1,0 +1,89 @@
+* {
+    margin: 0;
+        padding: 0;
+            box-sizing: border-box;
+                font-family: Arial, sans-serif;
+                }
+
+                body {
+                    background: #f3f6fb;
+                        color: #17233c;
+                            min-height: 100vh;
+                            }
+
+                            .main-header {
+                                background: #12244a;
+                                    color: white;
+                                        text-align: center;
+                                            padding: 30px 15px;
+                                            }
+
+                                            .main-header h2 {
+                                                font-size: 26px;
+                                                    margin-bottom: 8px;
+                                                    }
+
+                                                    .main-header p {
+                                                        color: #d5def0;
+                                                        }
+
+                                                        .home-container {
+                                                            text-align: center;
+                                                                padding: 65px 20px;
+                                                                }
+
+                                                                .home-container h1 {
+                                                                    font-size: 34px;
+                                                                        margin-bottom: 12px;
+                                                                        }
+
+                                                                        .home-container > p {
+                                                                            color: #65718a;
+                                                                                margin-bottom: 35px;
+                                                                                }
+
+                                                                                .portal-container {
+                                                                                    display: flex;
+                                                                                        justify-content: center;
+                                                                                            gap: 25px;
+                                                                                                flex-wrap: wrap;
+                                                                                                }
+
+                                                                                                .portal-card {
+                                                                                                    background: white;
+                                                                                                        width: 300px;
+                                                                                                            padding: 35px 25px;
+                                                                                                                border-radius: 14px;
+                                                                                                                    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+                                                                                                                    }
+
+                                                                                                                    .portal-card h2 {
+                                                                                                                        margin-bottom: 15px;
+                                                                                                                            color: #12244a;
+                                                                                                                            }
+
+                                                                                                                            .portal-card p {
+                                                                                                                                color: #68758d;
+                                                                                                                                    line-height: 1.6;
+                                                                                                                                        margin-bottom: 25px;
+                                                                                                                                        }
+
+                                                                                                                                        .btn {
+                                                                                                                                            display: inline-block;
+                                                                                                                                                background: #ff8c42;
+                                                                                                                                                    color: white;
+                                                                                                                                                        padding: 12px 24px;
+                                                                                                                                                            border-radius: 7px;
+                                                                                                                                                                text-decoration: none;
+                                                                                                                                                                    font-weight: bold;
+                                                                                                                                                                    }
+
+                                                                                                                                                                    .btn:hover {
+                                                                                                                                                                        background: #ed7629;
+                                                                                                                                                                        }
+
+                                                                                                                                                                        footer {
+                                                                                                                                                                            text-align: center;
+                                                                                                                                                                                padding: 20px;
+                                                                                                                                                                                    color: #78839a;
+                                                                                                                                                                                    }

@@ -1,0 +1,507 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Marksheet</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px 15px;
+            font-family: Arial, sans-serif;
+            background: #f3f5fa;
+            color: #17213b;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: 25px auto;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 14px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.07);
+            margin-bottom: 20px;
+        }
+
+        h1, h2 {
+            text-align: center;
+            margin-top: 0;
+        }
+
+        h1 {
+            color: #12244a;
+            font-size: 27px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #68738b;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin: 16px 0 7px;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ccd2df;
+            border-radius: 7px;
+            font-size: 16px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 22px;
+            border: none;
+            border-radius: 7px;
+            background: #12244a;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .message {
+            text-align: center;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        .error {
+            color: #d32f2f;
+        }
+
+        .success {
+            color: #16834a;
+        }
+
+        .exam-name {
+            text-align: center;
+            color: #e88732;
+            font-size: 21px;
+            font-weight: bold;
+            margin-bottom: 25px;
+        }
+
+        .student-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .info-item {
+            background: #f3f5fa;
+            padding: 13px;
+            border-radius: 7px;
+        }
+
+        .info-item small {
+            display: block;
+            color: #68738b;
+            margin-bottom: 6px;
+        }
+
+        .info-item strong {
+            overflow-wrap: anywhere;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #e5e8ef;
+            text-align: left;
+        }
+
+        th {
+            background: #12244a;
+            color: white;
+        }
+
+        .total {
+            font-size: 20px;
+            font-weight: bold;
+            text-align: right;
+            margin-top: 20px;
+        }
+
+        .result-status {
+            text-align: center;
+            font-size: 27px;
+            font-weight: bold;
+            padding: 16px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .pass {
+            background: #e4f7ec;
+            color: #16834a;
+        }
+
+        .fail {
+            background: #fde8e8;
+            color: #d32f2f;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            color: #12244a;
+            margin-top: 20px;
+            text-decoration: none;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        @media (max-width: 500px) {
+            .card {
+                padding: 20px;
+            }
+
+            .student-info {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="card" id="verificationCard">
+
+        <h1>Student Result Portal</h1>
+
+        <p class="subtitle">
+            Enter your details to view your examination result.
+        </p>
+
+        <div class="exam-name" id="examName">
+            Loading examination...
+        </div>
+
+        <form id="verificationForm">
+
+            <label for="registerNo">Register Number</label>
+            <input
+                type="text"
+                id="registerNo"
+                required
+                autocomplete="off"
+                placeholder="Enter your register number"
+            >
+
+            <label for="dateOfBirth">Date of Birth</label>
+            <input
+                type="date"
+                id="dateOfBirth"
+                required
+            >
+
+            <button type="submit" id="verifyButton">
+                Verify & View Result
+            </button>
+
+            <p class="message" id="message"></p>
+
+        </form>
+
+        <a href="examinations.html" class="back-link">
+            ← Back to Examinations
+        </a>
+
+    </div>
+
+
+    <div class="card" id="marksheet" hidden>
+
+        <h1>EXAMINATION MARKSHEET</h1>
+
+        <div class="exam-name" id="markExamName"></div>
+
+        <div class="student-info">
+
+            <div class="info-item">
+                <small>Student Name</small>
+                <strong id="studentName"></strong>
+            </div>
+
+            <div class="info-item">
+                <small>Register Number</small>
+                <strong id="markRegisterNo"></strong>
+            </div>
+
+            <div class="info-item">
+                <small>Father's Name</small>
+                <strong id="fatherName"></strong>
+            </div>
+
+            <div class="info-item">
+                <small>Date of Birth</small>
+                <strong id="markDOB"></strong>
+            </div>
+
+        </div>
+
+        <h2>Marks Details</h2>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Subject / Component</th>
+                        <th>Maximum Marks</th>
+                        <th>Pass Mark</th>
+                        <th>Marks Obtained</th>
+                    </tr>
+                </thead>
+
+                <tbody id="marksTable"></tbody>
+            </table>
+        </div>
+
+        <div class="total" id="totalMarks"></div>
+
+        <div class="result-status" id="resultStatus"></div>
+
+        <button type="button" id="backButton">
+            Back to Verification
+        </button>
+
+    </div>
+
+</div>
+
+
+<script type="module">
+
+    import { supabase } from '../js/supabase.js';
+
+    const params = new URLSearchParams(window.location.search);
+    const examId = params.get('exam');
+
+    const examNameElement = document.getElementById('examName');
+    const messageElement = document.getElementById('message');
+    const verifyButton = document.getElementById('verifyButton');
+
+    const verificationForm = document.getElementById('verificationForm');
+    const verificationCard = document.getElementById('verificationCard');
+    const marksheet = document.getElementById('marksheet');
+
+    let validExam = false;
+
+    function showMessage(message, type) {
+        messageElement.textContent = message;
+        messageElement.className = 'message ' + type;
+    }
+
+    function formatDate(dateString) {
+        if (!dateString) return '-';
+
+        const parts = dateString.split('-');
+
+        if (parts.length !== 3) return dateString;
+
+        return `${parts[2]}-${parts[1]}-${parts[0]}`;
+    }
+
+    async function loadExam() {
+
+        if (!examId) {
+            examNameElement.textContent = 'Invalid examination link';
+            verifyButton.disabled = true;
+            return;
+        }
+
+        const { data, error } = await supabase
+            .from('examinations')
+            .select('exam_name')
+            .eq('exam_id', examId)
+            .eq('status', 'PUBLISHED')
+            .maybeSingle();
+
+        if (error || !data) {
+            examNameElement.textContent = 'Examination not available';
+            verifyButton.disabled = true;
+            return;
+        }
+
+        examNameElement.textContent = data.exam_name;
+        validExam = true;
+    }
+
+    verificationForm.addEventListener('submit', async function(event) {
+
+        event.preventDefault();
+
+        if (!validExam) {
+            showMessage('This examination is not available.', 'error');
+            return;
+        }
+
+        const registerNo = document
+            .getElementById('registerNo')
+            .value.trim();
+
+        const dateOfBirth = document
+            .getElementById('dateOfBirth')
+            .value;
+
+        if (!registerNo || !dateOfBirth) {
+            showMessage('Please enter all details.', 'error');
+            return;
+        }
+
+        verifyButton.disabled = true;
+        verifyButton.textContent = 'Verifying...';
+
+        showMessage('', '');
+
+        try {
+
+            const { data, error } = await supabase.rpc(
+                'get_student_result',
+                {
+                    p_exam_id: examId,
+                    p_register_no: registerNo,
+                    p_date_of_birth: dateOfBirth
+                }
+            );
+
+            if (error) {
+                throw error;
+            }
+
+            if (!data) {
+                showMessage(
+                    'No result found. Please check your register number and date of birth.',
+                    'error'
+                );
+                return;
+            }
+
+            displayMarksheet(data);
+
+        } catch (error) {
+
+            console.error('Result verification error:', error);
+
+            showMessage(
+                'Unable to retrieve the result. Please try again.',
+                'error'
+            );
+
+        } finally {
+
+            verifyButton.disabled = false;
+            verifyButton.textContent = 'Verify & View Result';
+
+        }
+
+    });
+
+
+    function displayMarksheet(data) {
+
+        document.getElementById('markExamName').textContent =
+            data.exam_name || '';
+
+        document.getElementById('studentName').textContent =
+            data.student_name || '';
+
+        document.getElementById('markRegisterNo').textContent =
+            data.register_no || '';
+
+        document.getElementById('fatherName').textContent =
+            data.father_name || '-';
+
+        document.getElementById('markDOB').textContent =
+            formatDate(data.date_of_birth);
+
+        const table = document.getElementById('marksTable');
+
+        table.replaceChildren();
+
+        (data.components || []).forEach(component => {
+
+            const row = document.createElement('tr');
+
+            [
+                component.component_name,
+                component.max_marks,
+                component.pass_mark,
+                component.marks_obtained
+            ].forEach(value => {
+
+                const cell = document.createElement('td');
+                cell.textContent = value ?? '-';
+                row.appendChild(cell);
+
+            });
+
+            table.appendChild(row);
+
+        });
+
+        document.getElementById('totalMarks').textContent =
+            `Total: ${data.total_marks} / ${data.maximum_marks}`;
+
+        const statusElement = document.getElementById('resultStatus');
+
+        statusElement.textContent = data.result_status;
+
+        statusElement.className =
+            'result-status ' +
+            (data.result_status === 'PASS' ? 'pass' : 'fail');
+
+        verificationCard.hidden = true;
+        marksheet.hidden = false;
+
+    }
+
+
+    document.getElementById('backButton').addEventListener('click', function() {
+
+        marksheet.hidden = true;
+        verificationCard.hidden = false;
+
+    });
+
+    loadExam();
+
+</script>
+
+</body>
+</html>

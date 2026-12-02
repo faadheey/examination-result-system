@@ -1,0 +1,468 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enter Student Marks</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<header class="main-header">
+    <h2>Student Marks Entry</h2>
+    <p>Enter student details and examination marks</p>
+</header>
+
+<main class="home-container">
+    <div class="portal-card" style="max-width:600px;width:100%;margin:auto;">
+
+        <h2 id="examTitle">Loading examination...</h2>
+
+        <form id="studentForm">
+
+            <!-- SESSION 1: STUDENT DETAILS -->
+            <section id="studentDetailsSection">
+
+                <h3>Session 1 – Student Details</h3>
+
+                <label for="studentName">Student Name</label>
+                <input
+                    type="text"
+                    id="studentName"
+                    placeholder="Enter student name"
+                    required
+                    style="width:100%;padding:12px;margin:10px 0 15px;"
+                >
+
+                <label for="registerNo">Register Number</label>
+                <input
+                    type="text"
+                    id="registerNo"
+                    placeholder="Enter register number"
+                    required
+                    style="width:100%;padding:12px;margin:10px 0 15px;"
+                >
+
+                <label for="dateOfBirth">Date of Birth</label>
+                <input
+                    type="date"
+                    id="dateOfBirth"
+                    required
+                    style="width:100%;padding:12px;margin:10px 0 15px;"
+                >
+
+                <label for="fatherName">Father's Name</label>
+                <input
+                    type="text"
+                    id="fatherName"
+                    placeholder="Enter father's name"
+                    required
+                    style="width:100%;padding:12px;margin:10px 0 20px;"
+                >
+
+                <button type="button" class="btn" id="nextBtn">
+                    Next – Enter Marks
+                </button>
+
+            </section>
+
+
+            <!-- SESSION 2: MARKS DETAILS -->
+            <section id="marksSection" style="display:none;">
+
+                <h3>Session 2 – Component Marks</h3>
+
+                <div id="studentSummary"
+                     style="background:#f3f6fb;padding:12px;border-radius:8px;margin:15px 0;">
+                </div>
+
+                <div id="marksList"></div>
+
+                <h3 id="totalDisplay" style="margin:20px 0;">
+                    Total: 0 / 100
+                </h3>
+
+                <button type="button" class="btn" id="backBtn">
+                    Back – Student Details
+                </button>
+
+                <button type="submit" class="btn" id="saveBtn"
+                        style="margin-left:10px;">
+                    Save Student Result
+                </button>
+
+            </section>
+
+        </form>
+
+        <p id="message" style="margin-top:20px;"></p>
+
+        <br>
+        <a href="exams.html">Back to Examinations</a>
+
+    </div>
+</main>
+
+<script type="module">
+import { supabase } from '../js/supabase.js'
+
+// Check teacher login
+const { data: sessionData } = await supabase.auth.getSession()
+
+if (!sessionData.session) {
+    window.location.href = 'login.html'
+    throw new Error('Teacher login required')
+}
+
+// Get examination ID
+const examId = new URLSearchParams(location.search).get('exam')
+
+// Elements
+const form = document.getElementById('studentForm')
+const message = document.getElementById('message')
+const marksList = document.getElementById('marksList')
+
+const detailsSection =
+    document.getElementById('studentDetailsSection')
+
+const marksSection =
+    document.getElementById('marksSection')
+
+const nextBtn = document.getElementById('nextBtn')
+const backBtn = document.getElementById('backBtn')
+const saveBtn = document.getElementById('saveBtn')
+
+const studentNameInput =
+    document.getElementById('studentName')
+
+const registerNoInput =
+    document.getElementById('registerNo')
+
+const dobInput =
+    document.getElementById('dateOfBirth')
+
+const fatherNameInput =
+    document.getElementById('fatherName')
+
+let components = []
+
+// Prevent future dates of birth
+const today = new Date()
+const localToday =
+    `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
+
+dobInput.max = localToday
+
+if (!examId) {
+    message.textContent = 'Examination ID is missing.'
+    message.style.color = 'red'
+    form.style.display = 'none'
+    throw new Error('Examination ID missing')
+}
+
+
+// Load examination and components
+async function loadExam() {
+
+    const { data: exam, error: examError } = await supabase
+        .from('examinations')
+        .select('exam_name, status')
+        .eq('exam_id', examId)
+        .single()
+
+    if (examError || !exam) {
+        message.textContent =
+            examError?.message || 'Examination not found.'
+        message.style.color = 'red'
+        form.style.display = 'none'
+        return
+    }
+
+    if (exam.status !== 'DRAFT') {
+        message.textContent =
+            'This examination is already published.'
+        message.style.color = 'red'
+        form.style.display = 'none'
+        return
+    }
+
+    document.getElementById('examTitle').textContent =
+        exam.exam_name
+
+    const { data, error } = await supabase
+        .from('exam_components')
+        .select('component_id, component_name, max_marks, pass_mark, sort_order')
+        .eq('exam_id', examId)
+        .order('sort_order')
+
+    if (error) {
+        message.textContent = error.message
+        message.style.color = 'red'
+        form.style.display = 'none'
+        return
+    }
+
+    components = data || []
+
+    if (components.length === 0) {
+        message.textContent =
+            'No components found. Please configure components first.'
+        message.style.color = 'red'
+        form.style.display = 'none'
+        return
+    }
+
+    marksList.innerHTML = ''
+
+    components.forEach(component => {
+
+        const row = document.createElement('div')
+        row.style.margin = '18px 0'
+
+        const label = document.createElement('label')
+
+        label.textContent =
+            `${component.component_name} (Maximum: ${component.max_marks})`
+
+        const input = document.createElement('input')
+
+        input.type = 'number'
+        input.className = 'markInput'
+        input.dataset.id = component.component_id
+
+        input.min = '0'
+        input.max = component.max_marks
+        input.step = '0.01'
+        input.required = true
+
+        input.placeholder =
+            `Enter marks (0 - ${component.max_marks})`
+
+        input.style.cssText =
+            'width:100%;padding:12px;margin-top:8px;'
+
+        // Restrict marks immediately when entered
+        input.addEventListener('input', () => {
+
+            const enteredValue = Number(input.value)
+            const maximum = Number(component.max_marks)
+
+            if (input.value !== '' && enteredValue > maximum) {
+                input.value = String(maximum)
+            }
+
+            calculateTotal()
+        })
+
+        row.append(label, input)
+        marksList.appendChild(row)
+    })
+
+    calculateTotal()
+}
+
+
+// Calculate total marks
+function calculateTotal() {
+
+    let total = 0
+
+    document.querySelectorAll('.markInput').forEach(input => {
+        total += Number(input.value) || 0
+    })
+
+    document.getElementById('totalDisplay').textContent =
+        `Total: ${total.toFixed(2)} / 100`
+}
+
+
+// SESSION 1 → SESSION 2
+nextBtn.addEventListener('click', () => {
+
+    message.textContent = ''
+
+    if (!studentNameInput.checkValidity() ||
+        !registerNoInput.checkValidity() ||
+        !dobInput.checkValidity() ||
+        !fatherNameInput.checkValidity()) {
+
+        form.reportValidity()
+        return
+    }
+
+    // Show student details in marks session
+    document.getElementById('studentSummary').textContent =
+        `Student: ${studentNameInput.value.trim()} | Register No: ${registerNoInput.value.trim()}`
+
+    // Disable details fields while in Session 2
+    // Their values remain available for saving.
+    studentNameInput.disabled = true
+    registerNoInput.disabled = true
+    dobInput.disabled = true
+    fatherNameInput.disabled = true
+
+    detailsSection.style.display = 'none'
+    marksSection.style.display = 'block'
+
+    window.scrollTo(0, 0)
+})
+
+
+// SESSION 2 → SESSION 1
+backBtn.addEventListener('click', () => {
+
+    studentNameInput.disabled = false
+    registerNoInput.disabled = false
+    dobInput.disabled = false
+    fatherNameInput.disabled = false
+
+    marksSection.style.display = 'none'
+    detailsSection.style.display = 'block'
+
+    message.textContent = ''
+
+    window.scrollTo(0, 0)
+})
+
+
+// SAVE STUDENT RESULT
+form.addEventListener('submit', async event => {
+
+    event.preventDefault()
+
+    const studentName =
+        studentNameInput.value.trim()
+
+    const registerNo =
+        registerNoInput.value.trim()
+
+    const dateOfBirth =
+        dobInput.value
+
+    const fatherName =
+        fatherNameInput.value.trim()
+
+    const inputs = [
+        ...document.querySelectorAll('.markInput')
+    ]
+
+    if (
+        !studentName ||
+        !registerNo ||
+        !dateOfBirth ||
+        !fatherName
+    ) {
+        message.textContent =
+            'Please complete all student details.'
+
+        message.style.color = 'red'
+        return
+    }
+
+    if (inputs.length !== components.length) {
+        message.textContent =
+            'Component marks are incomplete.'
+
+        message.style.color = 'red'
+        return
+    }
+
+    // Validate every mark again before saving
+    const invalidMarks = inputs.some(input => {
+
+        const value = input.value
+        const mark = Number(value)
+        const maximum = Number(input.max)
+
+        return (
+            value === '' ||
+            !Number.isFinite(mark) ||
+            mark < 0 ||
+            mark > maximum
+        )
+    })
+
+    if (invalidMarks) {
+        message.textContent =
+            'Please enter valid marks within the maximum limit.'
+
+        message.style.color = 'red'
+        return
+    }
+
+    const marks = inputs.map(input => ({
+        component_id: input.dataset.id,
+        marks_obtained: Number(input.value)
+    }))
+
+    message.textContent =
+        'Saving student result...'
+
+    message.style.color = 'black'
+
+    saveBtn.disabled = true
+    saveBtn.textContent = 'Saving...'
+
+    try {
+
+        const { data, error } = await supabase.rpc(
+            'save_student_result',
+            {
+                p_exam_id: examId,
+                p_student_name: studentName,
+                p_register_no: registerNo,
+                p_date_of_birth: dateOfBirth,
+                p_father_name: fatherName,
+                p_marks: marks
+            }
+        )
+
+        if (error) {
+            throw error
+        }
+
+        message.textContent =
+            'Student result saved successfully!'
+
+        message.style.color = 'green'
+
+        // Reset form after successful save
+        form.reset()
+
+        studentNameInput.disabled = false
+        registerNoInput.disabled = false
+        dobInput.disabled = false
+        fatherNameInput.disabled = false
+
+        marksSection.style.display = 'none'
+        detailsSection.style.display = 'block'
+
+        calculateTotal()
+
+        window.scrollTo(0, 0)
+
+    } catch (err) {
+
+        message.textContent =
+            'Unable to save result: ' + err.message
+
+        message.style.color = 'red'
+
+        console.error('Save result error:', err)
+
+    } finally {
+
+        saveBtn.disabled = false
+        saveBtn.textContent = 'Save Student Result'
+    }
+})
+
+
+// Start loading
+loadExam()
+
+</script>
+
+</body>
+</html>

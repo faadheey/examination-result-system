@@ -1,0 +1,88 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Available Examinations</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<header class="main-header">
+    <h2>Student Portal</h2>
+    <p>Examination Result System</p>
+</header>
+
+<main class="home-container">
+
+    <h1>Available Examinations</h1>
+    <p>Select your examination to view your result.</p>
+
+    <div id="examList" class="portal-container">
+        Loading examinations...
+    </div>
+
+    <br>
+    <a href="../index.html">Back to Home</a>
+
+</main>
+
+<script type="module">
+import { supabase } from '../js/supabase.js'
+
+const examList = document.getElementById('examList')
+
+async function loadExaminations() {
+
+    const { data: exams, error } = await supabase
+        .from('examinations')
+        .select('exam_id, exam_name')
+        .eq('status', 'PUBLISHED')
+        .order('created_at', { ascending: false })
+
+    if (error) {
+        examList.textContent =
+            'Unable to load examinations: ' + error.message
+        return
+    }
+
+    if (!exams || exams.length === 0) {
+        examList.textContent =
+            'No published examinations available.'
+        return
+    }
+
+    examList.innerHTML = ''
+
+    exams.forEach(exam => {
+
+        const card = document.createElement('div')
+        card.className = 'portal-card'
+
+        const heading = document.createElement('h2')
+        heading.textContent = exam.exam_name
+
+        const description = document.createElement('p')
+        description.textContent =
+            'Click below to check your result.'
+
+        const link = document.createElement('a')
+        link.className = 'btn'
+        link.textContent = 'View Result'
+
+        link.href =
+            `result.html?exam=${encodeURIComponent(exam.exam_id)}`
+
+        card.append(heading, description, link)
+
+        examList.appendChild(card)
+    })
+}
+
+loadExaminations()
+
+</script>
+
+</body>
+</html>

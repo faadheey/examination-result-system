@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Examination</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+    <header class="main-header">
+        <h2>Create Examination</h2>
+        <p>Examination Result Management System</p>
+    </header>
+
+    <main class="home-container">
+
+        <div class="portal-card" style="max-width:500px;width:100%;margin:auto;">
+
+            <h2>New Examination</h2>
+
+            <form id="examForm">
+
+                <input
+                    type="text"
+                    id="examName"
+                    placeholder="Enter examination name"
+                    required
+                    style="width:100%;padding:12px;margin:20px 0;"
+                >
+
+                <button type="submit" class="btn">
+                    Create Examination
+                </button>
+
+            </form>
+
+            <p id="message" style="margin-top:20px;"></p>
+
+            <br>
+
+            <a href="dashboard.html">Back to Dashboard</a>
+
+        </div>
+
+    </main>
+
+    <script type="module">
+        import { supabase } from '../js/supabase.js'
+
+        const { data: sessionData } = await supabase.auth.getSession()
+
+        if (!sessionData.session) {
+            window.location.href = 'login.html'
+        }
+
+        const form = document.getElementById('examForm')
+        const message = document.getElementById('message')
+
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault()
+
+            const examName = document.getElementById('examName').value.trim()
+
+            if (!examName) {
+                message.textContent = 'Please enter an examination name.'
+                message.style.color = 'red'
+                return
+            }
+
+            message.textContent = 'Creating examination...'
+            message.style.color = 'black'
+
+            const { data, error } = await supabase
+                .from('examinations')
+                .insert([{
+                    exam_name: examName,
+                    status: 'DRAFT'
+                }])
+                .select()
+                .single()
+
+            if (error) {
+                message.textContent = error.message
+                message.style.color = 'red'
+                console.error('Create examination error:', error)
+                return
+            }
+
+            const newExamId = data?.exam_id
+
+            if (!newExamId) {
+                message.textContent =
+                    'Exam created, but its ID was not returned. Check Supabase response.'
+                message.style.color = 'red'
+                console.error('Supabase returned:', data)
+                return
+            }
+
+            message.textContent = 'Examination created! Opening component setup...'
+            message.style.color = 'green'
+
+            // Save examination ID as a backup
+            sessionStorage.setItem('currentExamId', newExamId)
+
+            // Redirect to component setup with examination ID
+            const nextPage = new URL('components.html', window.location.href)
+            nextPage.searchParams.set('exam', newExamId)
+
+            console.log('Created examination ID:', newExamId)
+            console.log('Redirecting to:', nextPage.href)
+
+            window.location.assign(nextPage.href)
+        })
+    </script>
+
+</body>
+</html>

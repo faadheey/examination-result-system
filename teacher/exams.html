@@ -1,0 +1,314 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Examinations</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<header class="main-header">
+    <h2>Manage Examinations</h2>
+    <p>Manage student marks and publish results</p>
+</header>
+
+<main class="home-container">
+    <div class="portal-card"
+         style="max-width:700px;width:100%;margin:auto;">
+
+        <h2>Your Examinations</h2>
+
+        <div id="examList" style="margin-top:25px;">
+            Loading examinations...
+        </div>
+
+        <br>
+        <a href="dashboard.html">Back to Dashboard</a>
+
+        <p id="message" style="margin-top:15px;"></p>
+
+    </div>
+</main>
+
+<script type="module">
+import { supabase } from '../js/supabase.js'
+
+// Check teacher login
+const { data: sessionData } = await supabase.auth.getSession()
+
+if (!sessionData.session) {
+    window.location.href = 'login.html'
+    throw new Error('Teacher login required')
+}
+
+const examList = document.getElementById('examList')
+const message = document.getElementById('message')
+
+// Load examinations
+async function loadExams() {
+
+    examList.textContent = 'Loading examinations...'
+
+    const { data: exams, error } = await supabase
+        .from('examinations')
+        .select('exam_id, exam_name, status, created_at')
+        .order('created_at', { ascending: false })
+
+    if (error) {
+        examList.textContent = 'Error: ' + error.message
+        return
+    }
+
+    if (!exams || exams.length === 0) {
+        examList.textContent = 'No examinations created yet.'
+        return
+    }
+
+    examList.innerHTML = ''
+
+    for (const exam of exams) {
+
+        const card = document.createElement('div')
+
+        card.style.cssText =
+            'background:#f3f6fb;padding:20px;margin:15px 0;border-radius:10px;'
+
+        const heading = document.createElement('h3')
+        heading.textContent = exam.exam_name
+
+        const status = document.createElement('p')
+        status.textContent = 'Status: ' + exam.status
+        status.style.margin = '10px 0'
+        status.style.fontWeight = 'bold'
+
+        // Count saved components
+        const { count: componentCount, error: componentError } =
+            await supabase
+                .from('exam_components')
+                .select('*', { count: 'exact', head: true })
+                .eq('exam_id', exam.exam_id)
+
+        // Count student results
+        const { count: studentCount, error: studentError } =
+            await supabase
+                .from('student_results')
+                .select('*', { count: 'exact', head: true })
+                .eq('exam_id', exam.exam_id)
+
+        const details = document.createElement('p')
+
+        if (componentError || studentError) {
+            details.textContent =
+                'Could not load component/student counts.'
+            details.style.color = 'red'
+        } else {
+            details.textContent =
+                `Components: ${componentCount ?? 0} | Students: ${studentCount ?? 0}`
+        }
+
+        details.style.margin = '12px 0'
+
+        card.append(heading, status, details)
+
+        // Enter student marks button
+        if (exam.status === 'DRAFT') {
+
+            const enterButton = document.createElement('a')
+            enterButton.className = 'btn'
+            enterButton.textContent = 'Enter Student Marks'
+            enterButton.href =
+                `add-student.html?exam=${encodeURIComponent(exam.exam_id)}`
+
+            card.appendChild(enterButton)
+
+            // Publish button
+            const publishButton = document.createElement('button')
+
+            publishButton.type = 'button'
+            publishButton.className = 'btn'
+            publishButton.textContent = 'Publish Results'
+            publishButton.style.marginLeft = '10px'
+
+            // Disable publishing if counts cannot be checked or are incomplete
+            if (
+                componentError ||
+                studentError ||
+                (componentCount ?? 0) === 0 ||
+                (studentCount ?? 0) === 0
+            ) {
+                publishButton.disabled = true
+                publishButton.title =
+                    'Save components and at least one student result first.'
+            }
+
+            publishButton.addEventListener('click', async () => {
+
+                if (
+                    !confirm(
+                        `Are you sure you want to publish "${exam.exam_name}"? Students will be able to view this examination.`
+                    )
+                ) {
+                    return
+                }
+
+                publishButton.disabled = true
+                publishButton.textContent = 'Publishing...'
+                message.textContent = ''
+
+                try {
+
+                    const { data, error } = await supabase
+                        .from('examinations')
+                        .update({ status: 'PUBLISHED' })
+                        .eq('exam_id', exam.exam_id)
+                        .eq('status', 'DRAFT')
+                        .select('exam_id, status')
+                        .maybeSingle()
+
+                    if (error) {
+                        throw error
+                    }
+
+                    if (!data) {
+                        throw new Error(
+                            'Examination was not updated. Check your teacher permissions and examination status.'
+                        )
+                    }
+
+                    message.textContent =
+                        'Examination published successfully!'
+                    message.style.color = 'green'
+
+                    await loadExams()
+
+                } catch (error) {
+
+                    message.textContent =
+                        'Publishing failed: ' + error.message
+
+                    message.style.color = 'red'
+
+                    console.error('Publishing error:', error)
+
+                    publishButton.disabled = false
+                    publishButton.textContent = 'Publish Results'
+                }
+            })
+
+            card.appendChild(publishButton)
+
+        } else {
+
+            const publishedText = document.createElement('p')
+            publishedText.textContent =
+                'This examination has been published.'
+
+            publishedText.style.color = 'green'
+            publishedText.style.fontWeight = 'bold'
+
+            card.appendChild(publishedText)
+        }
+
+        // Delete examination button (available for DRAFT and PUBLISHED)
+        const deleteButton = document.createElement('button')
+
+        deleteButton.type = 'button'
+        deleteButton.className = 'btn'
+        deleteButton.textContent = 'Delete Examination'
+        deleteButton.style.marginLeft = '10px'
+        deleteButton.style.backgroundColor = '#dc3545'
+
+        deleteButton.addEventListener('click', async () => {
+
+            // First confirmation
+            let confirmed = false
+
+            if (exam.status === 'PUBLISHED') {
+
+                confirmed = confirm(
+                    `WARNING: "${exam.exam_name}" is already PUBLISHED.\n\n` +
+                    'Deleting it will permanently remove the examination, ' +
+                    'its components, student results and marks.\n\n' +
+                    'Students will no longer be able to view these results.\n\n' +
+                    'Do you want to continue?'
+                )
+
+                if (!confirmed) {
+                    return
+                }
+
+                // Second confirmation: type examination name
+                const typedName = prompt(
+                    `To permanently delete this published examination, type its exact name:\n\n${exam.exam_name}`
+                )
+
+                if (typedName !== exam.exam_name) {
+                    alert('The examination name did not match. Deletion cancelled.')
+                    return
+                }
+
+            } else {
+
+                confirmed = confirm(
+                    `Are you sure you want to delete "${exam.exam_name}"?\n\n` +
+                    'Its components, student results and marks will also be deleted.'
+                )
+
+                if (!confirmed) {
+                    return
+                }
+            }
+
+            deleteButton.disabled = true
+            deleteButton.textContent = 'Deleting...'
+            message.textContent = ''
+
+            try {
+
+                // Call secure Supabase database function
+                const { data, error } = await supabase.rpc(
+                    'delete_exam',
+                    {
+                        p_exam_id: exam.exam_id
+                    }
+                )
+
+                if (error) {
+                    throw error
+                }
+
+                message.textContent =
+                    data || 'Examination deleted successfully.'
+
+                message.style.color = 'green'
+
+                await loadExams()
+
+            } catch (error) {
+
+                message.textContent =
+                    'Deletion failed: ' + error.message
+
+                message.style.color = 'red'
+
+                console.error('Deletion error:', error)
+
+                deleteButton.disabled = false
+                deleteButton.textContent = 'Delete Examination'
+            }
+        })
+
+        card.appendChild(deleteButton)
+
+        examList.appendChild(card)
+    }
+}
+
+loadExams()
+
+</script>
+
+</body>
+</html>

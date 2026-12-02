@@ -1,0 +1,253 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Examination Components</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<header class="main-header">
+    <h2>Examination Components</h2>
+    <p>Configure marks distribution</p>
+</header>
+
+<main class="home-container">
+    <div class="portal-card" style="max-width:550px;width:100%;margin:auto;">
+
+        <h2>Add Mark Components</h2>
+
+        <form id="componentForm">
+            <div id="componentList"></div>
+
+            <button type="button" class="btn" id="addBtn">
+                + Add Component
+            </button>
+
+            <br><br>
+
+            <button type="submit" class="btn" id="saveBtn">
+                Save Components
+            </button>
+        </form>
+
+        <p id="message" style="margin-top:20px;"></p>
+
+    </div>
+</main>
+
+<script type="module">
+import { supabase } from '../js/supabase.js'
+
+// Check teacher login
+const { data: sessionData, error: sessionError } =
+    await supabase.auth.getSession()
+
+if (sessionError || !sessionData.session) {
+    window.location.href = 'login.html'
+    throw new Error('Teacher login required')
+}
+
+// Get examination ID
+const currentUrl = new URL(window.location.href)
+
+const examId =
+    currentUrl.searchParams.get('exam') ||
+    sessionStorage.getItem('currentExamId')
+
+const list = document.getElementById('componentList')
+const message = document.getElementById('message')
+const form = document.getElementById('componentForm')
+const saveBtn = document.getElementById('saveBtn')
+
+if (!examId) {
+    message.textContent = 'Missing examination ID. Please create an examination again.'
+    message.style.color = 'red'
+    form.style.display = 'none'
+    throw new Error('Examination ID missing')
+}
+
+console.log('Examination ID:', examId)
+
+// Verify examination exists
+const { data: exam, error: examError } = await supabase
+    .from('examinations')
+    .select('exam_id, exam_name, status')
+    .eq('exam_id', examId)
+    .single()
+
+if (examError || !exam) {
+    message.textContent =
+        examError?.message || 'Examination not found.'
+    message.style.color = 'red'
+    form.style.display = 'none'
+    throw new Error('Could not load examination')
+}
+
+if (exam.status !== 'DRAFT') {
+    message.textContent = 'This examination is not in draft status.'
+    message.style.color = 'red'
+    form.style.display = 'none'
+    throw new Error('Examination is not editable')
+}
+
+// Display examination name
+const heading = document.createElement('p')
+heading.textContent = 'Examination: ' + exam.exam_name
+document.querySelector('.portal-card').insertBefore(
+    heading,
+    form
+)
+
+// Add component input fields
+function addComponent(name = '') {
+
+    const div = document.createElement('div')
+    div.style.marginBottom = '15px'
+
+    div.innerHTML = `
+        <input type="text"
+            placeholder="Component name"
+            class="componentName"
+            required
+            style="width:100%;padding:10px;margin-bottom:8px;">
+
+        <input type="number"
+            placeholder="Maximum marks"
+            class="maxMarks"
+            min="1"
+            step="0.01"
+            required
+            style="width:100%;padding:10px;margin-bottom:8px;">
+
+        <input type="number"
+            placeholder="Minimum pass marks"
+            class="passMarks"
+            min="0"
+            step="0.01"
+            required
+            style="width:100%;padding:10px;">
+
+        <button type="button" class="removeBtn"
+            style="margin-top:8px;">
+            Remove
+        </button>
+    `
+
+    div.querySelector('.componentName').value = name
+
+    div.querySelector('.removeBtn').addEventListener('click', () => {
+        div.remove()
+    })
+
+    list.appendChild(div)
+}
+
+// Add component button
+document.getElementById('addBtn').addEventListener('click', () => {
+    addComponent()
+})
+
+// Default components
+addComponent('Writing');
+addComponent('Dressing');
+addComponent('Descipline');
+addComponent('Hajar');
+
+// Save components
+form.addEventListener('submit', async (event) => {
+
+    event.preventDefault()
+
+    message.textContent = ''
+    saveBtn.disabled = true
+
+    try {
+
+        const rows = [...list.children]
+
+        if (rows.length === 0) {
+            throw new Error('Add at least one component.')
+        }
+
+        const components = rows.map((row, index) => ({
+            exam_id: examId,
+            component_name:
+                row.querySelector('.componentName').value.trim(),
+            max_marks:
+                Number(row.querySelector('.maxMarks').value),
+            pass_mark:
+                Number(row.querySelector('.passMarks').value),
+            sort_order: index + 1
+        }))
+
+        // Validate component details
+        if (components.some(c =>
+            !c.component_name ||
+            !Number.isFinite(c.max_marks) ||
+            c.max_marks <= 0 ||
+            !Number.isFinite(c.pass_mark) ||
+            c.pass_mark < 0 ||
+            c.pass_mark > c.max_marks
+        )) {
+            throw new Error(
+                'Please enter valid component names, maximum marks and pass marks.'
+            )
+        }
+
+        // Total maximum marks must equal 100
+        const totalMax = components.reduce(
+            (sum, c) => sum + c.max_marks, 0
+        )
+
+        if (Math.abs(totalMax - 100) > 0.001) {
+            throw new Error(
+                `Maximum marks must total 100. Current total: ${totalMax}`
+            )
+        }
+
+        message.textContent = 'Saving components...'
+        message.style.color = 'black'
+
+        console.log('Components being saved:', components)
+
+        const { error } = await supabase
+            .from('exam_components')
+            .insert(components)
+
+        if (error) {
+            console.error('Supabase insert error:', error)
+            throw new Error(error.message)
+        }
+
+        message.textContent =
+            'Success! All components have been saved.'
+        message.style.color = 'green'
+
+        saveBtn.textContent = 'Saved Successfully!'
+
+        setTimeout(() => {
+            window.location.href = 'exams.html'
+        }, 1500)
+
+    } catch (error) {
+
+        console.error('Component saving failed:', error)
+
+        message.textContent = 'Error: ' + error.message
+        message.style.color = 'red'
+
+    } finally {
+
+        saveBtn.disabled = false
+
+    }
+
+})
+
+</script>
+
+</body>
+</html>

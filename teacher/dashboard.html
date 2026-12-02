@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Dashboard</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+    <header class="main-header">
+        <h2>Teacher Dashboard</h2>
+        <p>Examination Result Management System</p>
+    </header>
+
+    <main class="home-container">
+
+        <h1>Welcome, Teacher!</h1>
+        <p>Manage your examinations and student results here.</p>
+
+        <div class="portal-container">
+
+            <div class="portal-card">
+                <h2>Create Examination</h2>
+                <p>Create a new examination and configure its mark components.</p>
+                <a href="create-exam.html" class="btn">
+                    Create Exam
+                </a>
+            </div>
+
+            <div class="portal-card">
+                <h2>Manage Results</h2>
+                <p>Enter student details and examination marks.</p>
+                <a href="exams.html" class="btn">
+                    Manage Results
+                </a>
+            </div>
+
+        </div>
+
+        <br><br>
+
+        <button class="btn" id="logoutBtn">Logout</button>
+
+    </main>
+
+    <script type="module">
+        import { supabase } from '../js/supabase.js'
+
+        const { data } = await supabase.auth.getSession()
+
+        if (!data.session) {
+            window.location.href = 'login.html'
+        }
+
+        document.getElementById('logoutBtn').addEventListener('click', async () => {
+            await supabase.auth.signOut()
+            window.location.href = 'login.html'
+        })
+    </script>
+
+</body>
+</html>

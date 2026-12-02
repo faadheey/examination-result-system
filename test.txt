@@ -1,0 +1,6 @@
+table_name,column_name,referenced_table,referenced_column,delete_rule
+component_marks,result_id,student_results,result_id,CASCADE
+component_marks,component_id,exam_components,component_id,CASCADE
+exam_components,exam_id,examinations,exam_id,CASCADE
+student_results,exam_id,examinations,exam_id,CASCADE
+student_results,student_id,students,student_id,CASCADE
