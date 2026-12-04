@@ -5,310 +5,922 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Manage Examinations</title>
+
     <link rel="stylesheet" href="../css/style.css">
+
+    <style>
+
+        .exam-card {
+            background: #f3f6fb;
+            padding: 20px;
+            margin: 18px 0;
+            border-radius: 12px;
+            text-align: left;
+        }
+
+        .exam-heading {
+            margin: 0 0 12px;
+            color: #12244a;
+            overflow-wrap: anywhere;
+        }
+
+        .exam-status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .status-draft {
+            background: #fff2d8;
+            color: #996000;
+        }
+
+        .status-published {
+            background: #e2f6e9;
+            color: #16834a;
+        }
+
+        .exam-details {
+            margin: 12px 0;
+            color: #475569;
+            font-size: 14px;
+        }
+
+        .exam-actions {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .exam-actions .btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            margin: 0;
+            padding: 12px 10px;
+            box-sizing: border-box;
+            border: none;
+            border-radius: 7px;
+            text-decoration: none;
+            text-align: center;
+            font-size: 14px;
+            color: white;
+            cursor: pointer;
+            background: #12244a;
+        }
+
+        .exam-actions .edit-exam-btn {
+            background: #4263a0;
+        }
+
+        .exam-actions .publish-btn {
+            background: #16834a;
+        }
+
+        .exam-actions .unpublish-btn {
+            background: #e88732;
+        }
+
+        .exam-actions .delete-btn {
+            background: #dc3545;
+        }
+
+        .exam-actions .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .exam-actions .btn:hover:not(:disabled) {
+            filter: brightness(0.92);
+        }
+
+        .published-text {
+            color: #16834a;
+            font-weight: bold;
+            font-size: 14px;
+            margin: 12px 0;
+        }
+
+        .message-success {
+            color: #16834a;
+            font-weight: bold;
+        }
+
+        .message-error {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        @media (max-width: 500px) {
+
+            .exam-actions {
+                grid-template-columns: 1fr;
+            }
+
+            .exam-card {
+                padding: 16px;
+            }
+
+        }
+        .exam-actions .performance-btn {
+            background: #16834a;
+        }
+
+    </style>
+
 </head>
+
 <body>
 
 <header class="main-header">
+
     <h2>Manage Examinations</h2>
+
     <p>Manage student marks and publish results</p>
+
 </header>
 
 <main class="home-container">
+
     <div class="portal-card"
          style="max-width:700px;width:100%;margin:auto;">
 
         <h2>Your Examinations</h2>
+
+        <p id="message"
+           role="status"
+           style="margin-top:15px;"></p>
 
         <div id="examList" style="margin-top:25px;">
             Loading examinations...
         </div>
 
         <br>
+
         <a href="dashboard.html">Back to Dashboard</a>
 
-        <p id="message" style="margin-top:15px;"></p>
-
     </div>
+
 </main>
 
+
 <script type="module">
+
 import { supabase } from '../js/supabase.js'
 
-// Check teacher login
-const { data: sessionData } = await supabase.auth.getSession()
-
-if (!sessionData.session) {
-    window.location.href = 'login.html'
-    throw new Error('Teacher login required')
-}
 
 const examList = document.getElementById('examList')
+
 const message = document.getElementById('message')
 
+
+// Display messages
+
+function showMessage(text, type) {
+
+    message.textContent = text
+
+    message.className =
+        type === 'success'
+            ? 'message-success'
+            : 'message-error'
+
+}
+
+
+// Check teacher authentication
+
+const { data: userData, error: userError } =
+    await supabase.auth.getUser()
+
+if (userError || !userData?.user) {
+
+    window.location.replace('login.html')
+
+    throw new Error('Teacher login required')
+
+}
+
+
+// Verify authorized teacher
+
+const { data: teacher, error: teacherError } =
+    await supabase
+        .from('teachers')
+        .select('teacher_id')
+        .eq('auth_id', userData.user.id)
+        .maybeSingle()
+
+if (teacherError || !teacher) {
+
+    examList.textContent =
+        'Access denied. Authorized teachers only.'
+
+    throw new Error('Teacher authorization failed')
+
+}
+
+
+// Create navigation link
+
+function createLink(text, href) {
+
+    const link = document.createElement('a')
+
+    link.className = 'btn'
+
+    link.textContent = text
+
+    link.href = href
+
+    return link
+
+}
+
+
+// Create action button
+
+function createButton(text, extraClass = '') {
+
+    const button = document.createElement('button')
+
+    button.type = 'button'
+
+    button.className = `btn ${extraClass}`
+
+    button.textContent = text
+
+    return button
+
+}
+
+
 // Load examinations
+
 async function loadExams() {
 
     examList.textContent = 'Loading examinations...'
 
+
     const { data: exams, error } = await supabase
         .from('examinations')
-        .select('exam_id, exam_name, status, created_at')
+        .select(`
+            exam_id,
+            exam_name,
+            status,
+            created_at,
+            grand_total,
+            overall_pass_mark,
+            passing_method
+        `)
         .order('created_at', { ascending: false })
 
+
     if (error) {
-        examList.textContent = 'Error: ' + error.message
+
+        examList.textContent =
+            'Unable to load examinations.'
+
+        showMessage(error.message, 'error')
+
         return
+
     }
+
 
     if (!exams || exams.length === 0) {
-        examList.textContent = 'No examinations created yet.'
+
+        examList.textContent =
+            'No examinations created yet.'
+
         return
+
     }
 
-    examList.innerHTML = ''
+
+    examList.replaceChildren()
+
 
     for (const exam of exams) {
 
         const card = document.createElement('div')
 
-        card.style.cssText =
-            'background:#f3f6fb;padding:20px;margin:15px 0;border-radius:10px;'
+        card.className = 'exam-card'
+
+
+        // Examination name
 
         const heading = document.createElement('h3')
+
+        heading.className = 'exam-heading'
+
         heading.textContent = exam.exam_name
 
-        const status = document.createElement('p')
-        status.textContent = 'Status: ' + exam.status
-        status.style.margin = '10px 0'
-        status.style.fontWeight = 'bold'
 
-        // Count saved components
-        const { count: componentCount, error: componentError } =
-            await supabase
+        // Examination status
+
+        const status = document.createElement('span')
+
+        status.textContent = exam.status
+
+        status.className =
+            'exam-status ' +
+            (
+                exam.status === 'PUBLISHED'
+                    ? 'status-published'
+                    : 'status-draft'
+            )
+
+
+        // Count subjects and student results
+
+        const [
+            componentResponse,
+            studentResponse
+        ] = await Promise.all([
+
+            supabase
                 .from('exam_components')
-                .select('*', { count: 'exact', head: true })
+                .select('*', {
+                    count: 'exact',
+                    head: true
+                })
+                .eq('exam_id', exam.exam_id),
+
+            supabase
+                .from('student_results')
+                .select('*', {
+                    count: 'exact',
+                    head: true
+                })
                 .eq('exam_id', exam.exam_id)
 
-        // Count student results
-        const { count: studentCount, error: studentError } =
-            await supabase
-                .from('student_results')
-                .select('*', { count: 'exact', head: true })
-                .eq('exam_id', exam.exam_id)
+        ])
+
+
+        const componentCount =
+            componentResponse.count ?? 0
+
+        const studentCount =
+            studentResponse.count ?? 0
+
+        const componentError =
+            componentResponse.error
+
+        const studentError =
+            studentResponse.error
+
+
+        // Display subject and student counts
 
         const details = document.createElement('p')
 
+        details.className = 'exam-details'
+
+
         if (componentError || studentError) {
+
             details.textContent =
-                'Could not load component/student counts.'
+                'Could not load subject/student counts.'
+
             details.style.color = 'red'
+
         } else {
+
             details.textContent =
-                `Components: ${componentCount ?? 0} | Students: ${studentCount ?? 0}`
+                `Subjects: ${componentCount} | Students: ${studentCount}`
+
         }
 
-        details.style.margin = '12px 0'
 
-        card.append(heading, status, details)
+       
 
-        // Enter student marks button
-        if (exam.status === 'DRAFT') {
+        // Display examination passing method
 
-            const enterButton = document.createElement('a')
-            enterButton.className = 'btn'
-            enterButton.textContent = 'Enter Student Marks'
-            enterButton.href =
-                `add-student.html?exam=${encodeURIComponent(exam.exam_id)}`
+        const passingMethod =
+            document.createElement('p')
 
-            card.appendChild(enterButton)
+        passingMethod.className = 'exam-details'
 
-            // Publish button
-            const publishButton = document.createElement('button')
+        const methodLabel =
 
-            publishButton.type = 'button'
-            publishButton.className = 'btn'
-            publishButton.textContent = 'Publish Results'
-            publishButton.style.marginLeft = '10px'
+            exam.passing_method === 'OVERALL_AND_SUBJECTS'
 
-            // Disable publishing if counts cannot be checked or are incomplete
-            if (
-                componentError ||
-                studentError ||
-                (componentCount ?? 0) === 0 ||
-                (studentCount ?? 0) === 0
-            ) {
-                publishButton.disabled = true
-                publishButton.title =
-                    'Save components and at least one student result first.'
-            }
+                ? 'Option A — Overall + Subject-wise Pass'
 
-            publishButton.addEventListener('click', async () => {
+                : exam.passing_method === 'OVERALL_ONLY'
 
-                if (
-                    !confirm(
-                        `Are you sure you want to publish "${exam.exam_name}"? Students will be able to view this examination.`
-                    )
-                ) {
-                    return
-                }
+                    ? 'Option B — Overall Pass Only'
 
-                publishButton.disabled = true
-                publishButton.textContent = 'Publishing...'
-                message.textContent = ''
+                    : 'Not configured'
 
-                try {
 
-                    const { data, error } = await supabase
-                        .from('examinations')
-                        .update({ status: 'PUBLISHED' })
-                        .eq('exam_id', exam.exam_id)
-                        .eq('status', 'DRAFT')
-                        .select('exam_id, status')
-                        .maybeSingle()
+        passingMethod.textContent =
+            'Passing Method: ' + methodLabel
 
-                    if (error) {
-                        throw error
-                    }
 
-                    if (!data) {
-                        throw new Error(
-                            'Examination was not updated. Check your teacher permissions and examination status.'
-                        )
-                    }
+        card.append(
+            heading,
+            status,
+            details,
+            passingMethod
+        )
 
-                    message.textContent =
-                        'Examination published successfully!'
-                    message.style.color = 'green'
 
-                    await loadExams()
+        // Action buttons container
 
-                } catch (error) {
+        const actions = document.createElement('div')
 
-                    message.textContent =
-                        'Publishing failed: ' + error.message
+        actions.className = 'exam-actions'
 
-                    message.style.color = 'red'
 
-                    console.error('Publishing error:', error)
+        // Prevent overlapping actions on this card
 
-                    publishButton.disabled = false
-                    publishButton.textContent = 'Publish Results'
-                }
-            })
+        let actionInProgress = false
 
-            card.appendChild(publishButton)
 
-        } else {
+        async function runAction(
+            button,
+            busyText,
+            operation
+        ) {
 
-            const publishedText = document.createElement('p')
-            publishedText.textContent =
-                'This examination has been published.'
+            if (actionInProgress) return
 
-            publishedText.style.color = 'green'
-            publishedText.style.fontWeight = 'bold'
+            actionInProgress = true
 
-            card.appendChild(publishedText)
-        }
+            const originalText =
+                button.textContent
 
-        // Delete examination button (available for DRAFT and PUBLISHED)
-        const deleteButton = document.createElement('button')
+            const buttons = [
+                ...actions.querySelectorAll('button')
+            ]
 
-        deleteButton.type = 'button'
-        deleteButton.className = 'btn'
-        deleteButton.textContent = 'Delete Examination'
-        deleteButton.style.marginLeft = '10px'
-        deleteButton.style.backgroundColor = '#dc3545'
+            const previousStates =
+                buttons.map(item => item.disabled)
 
-        deleteButton.addEventListener('click', async () => {
+            buttons.forEach(
+                item => item.disabled = true
+            )
 
-            // First confirmation
-            let confirmed = false
+            button.textContent = busyText
 
-            if (exam.status === 'PUBLISHED') {
-
-                confirmed = confirm(
-                    `WARNING: "${exam.exam_name}" is already PUBLISHED.\n\n` +
-                    'Deleting it will permanently remove the examination, ' +
-                    'its components, student results and marks.\n\n' +
-                    'Students will no longer be able to view these results.\n\n' +
-                    'Do you want to continue?'
-                )
-
-                if (!confirmed) {
-                    return
-                }
-
-                // Second confirmation: type examination name
-                const typedName = prompt(
-                    `To permanently delete this published examination, type its exact name:\n\n${exam.exam_name}`
-                )
-
-                if (typedName !== exam.exam_name) {
-                    alert('The examination name did not match. Deletion cancelled.')
-                    return
-                }
-
-            } else {
-
-                confirmed = confirm(
-                    `Are you sure you want to delete "${exam.exam_name}"?\n\n` +
-                    'Its components, student results and marks will also be deleted.'
-                )
-
-                if (!confirmed) {
-                    return
-                }
-            }
-
-            deleteButton.disabled = true
-            deleteButton.textContent = 'Deleting...'
             message.textContent = ''
+
 
             try {
 
-                // Call secure Supabase database function
-                const { data, error } = await supabase.rpc(
-                    'delete_exam',
-                    {
-                        p_exam_id: exam.exam_id
-                    }
-                )
-
-                if (error) {
-                    throw error
-                }
-
-                message.textContent =
-                    data || 'Examination deleted successfully.'
-
-                message.style.color = 'green'
+                await operation()
 
                 await loadExams()
 
             } catch (error) {
 
-                message.textContent =
-                    'Deletion failed: ' + error.message
+                console.error(error)
 
-                message.style.color = 'red'
+                showMessage(
+                    error.message || 'Operation failed.',
+                    'error'
+                )
 
-                console.error('Deletion error:', error)
+            } finally {
 
-                deleteButton.disabled = false
-                deleteButton.textContent = 'Delete Examination'
+                buttons.forEach((item, index) => {
+
+                    item.disabled =
+                        previousStates[index]
+
+                })
+
+                button.textContent = originalText
+
+                actionInProgress = false
+
             }
+
+        }
+
+
+        // =====================================
+        // EDIT EXAMINATION - DRAFT ONLY
+        // =====================================
+
+        if (exam.status === 'DRAFT') {
+
+            const editExamButton = createLink(
+
+                'Edit Examination Settings',
+
+                `edit-exam.html?exam=${encodeURIComponent(exam.exam_id)}`
+
+            )
+
+            editExamButton.classList.add(
+                'edit-exam-btn'
+            )
+
+            actions.appendChild(editExamButton)
+
+
+            // Enter student marks
+
+            const enterButton = createLink(
+
+                'Enter Student Marks',
+
+                `add-student.html?exam=${encodeURIComponent(exam.exam_id)}`
+
+            )
+
+            actions.appendChild(enterButton)
+
+        }
+
+
+        // =====================================
+        // MANAGE STUDENTS
+        // DRAFT AND PUBLISHED
+        // =====================================
+
+        const manageButton = createLink(
+
+            'Manage Students',
+
+            `students.html?exam=${encodeURIComponent(exam.exam_id)}`
+
+        )
+
+        actions.appendChild(manageButton);
+
+        const performanceButton = createLink(
+            'View Performance',
+            `performance.html?exam=${encodeURIComponent(exam.exam_id)}`
+        );
+
+        performanceButton.classList.add('performance-btn');
+
+        actions.appendChild(performanceButton);
+
+
+        // =====================================
+        // PUBLISH RESULTS - DRAFT ONLY
+        // =====================================
+
+        if (exam.status === 'DRAFT') {
+
+            const publishButton = createButton(
+
+                'Publish Results',
+
+                'publish-btn'
+
+            )
+
+
+            // Disable publishing if required data is missing
+
+            if (
+
+                componentError ||
+
+                studentError ||
+
+                componentCount === 0 ||
+
+                studentCount === 0
+
+            ) {
+
+                publishButton.disabled = true
+
+                publishButton.title =
+                    'Save subjects and at least one student result first.'
+
+            }
+
+
+            publishButton.addEventListener('click', async () => {
+
+                const confirmed = confirm(
+
+                    `Are you sure you want to publish "${exam.exam_name}"?\n\n` +
+
+                    'Students will be able to view their results.'
+
+                )
+
+
+                if (!confirmed) return
+
+
+                await runAction(
+
+                    publishButton,
+
+                    'Publishing...',
+
+                    async () => {
+
+                        const { data, error } = await supabase
+                            .from('examinations')
+                            .update({
+                                status: 'PUBLISHED'
+                            })
+                            .eq('exam_id', exam.exam_id)
+                            .eq('status', 'DRAFT')
+                            .select('exam_id, status')
+                            .maybeSingle()
+
+
+                        if (error) throw error
+
+
+                        if (!data) {
+
+                            throw new Error(
+
+                                'Examination was not updated. Check permissions and examination status.'
+
+                            )
+
+                        }
+
+
+                        showMessage(
+
+                            'Examination published successfully!',
+
+                            'success'
+
+                        )
+
+                    }
+
+                )
+
+            })
+
+
+            actions.appendChild(publishButton)
+
+        }
+
+
+        // =====================================
+        // UNPUBLISH EXAMINATION
+        // PUBLISHED ONLY
+        // =====================================
+
+        if (exam.status === 'PUBLISHED') {
+
+            const publishedText =
+                document.createElement('p')
+
+            publishedText.className =
+                'published-text'
+
+            publishedText.textContent =
+                'This examination has been published.'
+
+            card.appendChild(publishedText)
+
+
+            const unpublishButton = createButton(
+
+                'Unpublish Examination',
+
+                'unpublish-btn'
+
+            )
+
+
+            unpublishButton.addEventListener('click', async () => {
+
+                const confirmed = confirm(
+
+                    `Are you sure you want to unpublish "${exam.exam_name}"?\n\n` +
+
+                    'Students will temporarily be unable to retrieve their results.\n\n' +
+
+                    'All student details, subjects and marks will remain saved.\n\n' +
+
+                    'You can correct the marks and publish the examination again.'
+
+                )
+
+
+                if (!confirmed) return
+
+
+                await runAction(
+
+                    unpublishButton,
+
+                    'Unpublishing...',
+
+                    async () => {
+
+                        const { data, error } =
+                            await supabase.rpc(
+
+                                'unpublish_exam',
+
+                                {
+                                    p_exam_id: exam.exam_id
+                                }
+
+                            )
+
+
+                        if (error) throw error
+
+
+                        if (data !== true) {
+
+                            throw new Error(
+
+                                'Examination could not be unpublished.'
+
+                            )
+
+                        }
+
+
+                        showMessage(
+
+                            'Examination unpublished successfully. It is now in DRAFT status.',
+
+                            'success'
+
+                        )
+
+                    }
+
+                )
+
+            })
+
+
+            actions.appendChild(unpublishButton)
+
+        }
+
+
+        // =====================================
+        // DELETE EXAMINATION
+        // DRAFT AND PUBLISHED - BETA VERSION
+        // =====================================
+
+        const deleteButton = createButton(
+
+            'Delete Examination',
+
+            'delete-btn'
+
+        )
+
+
+        deleteButton.addEventListener('click', async () => {
+
+
+            // Published examination requires double confirmation
+
+            if (exam.status === 'PUBLISHED') {
+
+                const confirmed = confirm(
+
+                    `WARNING: "${exam.exam_name}" is already PUBLISHED.\n\n` +
+
+                    'Deleting it will permanently remove the examination, ' +
+
+                    'its subjects, student results and marks.\n\n' +
+
+                    'Students will no longer be able to retrieve these results.\n\n' +
+
+                    'Do you want to continue?'
+
+                )
+
+
+                if (!confirmed) return
+
+
+                const typedName = prompt(
+
+                    'To permanently delete this published examination, ' +
+
+                    'type its exact name:\n\n' +
+
+                    exam.exam_name
+
+                )
+
+
+                if (typedName !== exam.exam_name) {
+
+                    alert(
+
+                        'The examination name did not match. Deletion cancelled.'
+
+                    )
+
+                    return
+
+                }
+
+
+            } else {
+
+                const confirmed = confirm(
+
+                    `Are you sure you want to delete "${exam.exam_name}"?\n\n` +
+
+                    'Its subjects, student results and marks will also be deleted.'
+
+                )
+
+
+                if (!confirmed) return
+
+            }
+
+
+            await runAction(
+
+                deleteButton,
+
+                'Deleting...',
+
+                async () => {
+
+                    const { data, error } =
+                        await supabase.rpc(
+
+                            'delete_exam',
+
+                            {
+                                p_exam_id: exam.exam_id
+                            }
+
+                        )
+
+
+                    if (error) throw error
+
+
+                    if (data === false) {
+
+                        throw new Error(
+
+                            'Examination could not be deleted.'
+
+                        )
+
+                    }
+
+
+                    showMessage(
+
+                        typeof data === 'string' && data
+
+                            ? data
+
+                            : 'Examination deleted successfully.',
+
+                        'success'
+
+                    )
+
+                }
+
+            )
+
         })
 
-        card.appendChild(deleteButton)
+
+        actions.appendChild(deleteButton)
+
+        card.appendChild(actions)
 
         examList.appendChild(card)
+
     }
+
 }
+
+
+// Start loading examinations
 
 loadExams()
 
 </script>
+
+<script src="../js/back-button.js"></script>
 
 </body>
 </html>

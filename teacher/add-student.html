@@ -4,134 +4,615 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Enter Student Marks</title>
-    <link rel="stylesheet" href="../css/style.css">
+    <title>Student Marks Entry</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px 15px;
+            font-family: Arial, sans-serif;
+            background: #f3f5fa;
+            color: #17213b;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+        }
+
+        .header {
+            background: #12244a;
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 22px;
+        }
+
+        .header h1 {
+            margin: 0 0 12px;
+            font-size: 28px;
+        }
+
+        .header p {
+            color: #dce4f5;
+            margin: 8px 0;
+        }
+
+        .status {
+            display: inline-block;
+            background: #fff2d8;
+            color: #996000;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+
+        .card h2 {
+            margin-top: 0;
+            color: #12244a;
+            font-size: 21px;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccd2df;
+            border-radius: 7px;
+            font-size: 16px;
+            color: #17213b;
+            background: white;
+        }
+
+        input:focus {
+            outline: 2px solid #12244a;
+            outline-offset: 1px;
+        }
+
+        input.invalid {
+            border-color: #d32f2f;
+            background: #fff5f5;
+        }
+
+        input:disabled {
+            background: #edf0f5;
+            color: #68738b;
+        }
+
+        fieldset {
+            border: none;
+            padding: 0;
+            margin: 0;
+            min-width: 0;
+        }
+
+        .subject-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 18px 0;
+            border-bottom: 1px solid #e5e8ef;
+        }
+
+        .subject-name {
+            font-size: 16px;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        .subject-info {
+            font-size: 13px;
+            color: #68738b;
+            margin-top: 7px;
+        }
+
+        .subject-result {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: bold;
+            padding: 5px 10px;
+            border-radius: 5px;
+            margin-top: 8px;
+        }
+
+        .mark-field {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .mark-input {
+            width: 95px;
+            text-align: center;
+        }
+
+        .passing-settings {
+            background: #f3f5fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .total-box {
+            background: #f3f5fa;
+            border-radius: 8px;
+            padding: 18px;
+            margin-top: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .total-value {
+            font-size: 25px;
+            font-weight: bold;
+            color: #12244a;
+        }
+
+        .validation-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid #e5e8ef;
+            font-size: 14px;
+        }
+
+        .validation-status {
+            font-weight: bold;
+        }
+
+        .result-preview {
+            padding: 14px;
+            text-align: center;
+            margin-top: 15px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .pass {
+            background: #e2f6e9;
+            color: #16834a;
+        }
+
+        .fail {
+            background: #fde8e8;
+            color: #d32f2f;
+        }
+
+        .pending {
+            background: #fff2d8;
+            color: #996000;
+        }
+
+        .success {
+            color: #16834a;
+        }
+
+        .error {
+            color: #d32f2f;
+        }
+
+        .muted {
+            color: #68738b;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 7px;
+            text-decoration: none;
+            text-align: center;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .save-button {
+            background: #16834a;
+            color: white;
+        }
+
+        .clear-button {
+            background: #e5e8ef;
+            color: #12244a;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .back-button {
+            display: inline-block;
+            background: #12244a;
+            color: white;
+            padding: 12px 18px;
+            border-radius: 7px;
+            text-decoration: none;
+            margin-bottom: 20px;
+        }
+
+        .message {
+            margin: 15px 0;
+            font-weight: bold;
+            text-align: center;
+            overflow-wrap: anywhere;
+        }
+
+        .message:empty {
+            display: none;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        @media (max-width: 550px) {
+
+            .details-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .card {
+                padding: 18px;
+            }
+
+            .header h1 {
+                font-size: 23px;
+            }
+
+            .buttons {
+                grid-template-columns: 1fr;
+            }
+
+            .mark-input {
+                width: 80px;
+            }
+
+            .total-value {
+                font-size: 22px;
+            }
+
+        }
+
+    </style>
+
 </head>
+
 <body>
 
-<header class="main-header">
-    <h2>Student Marks Entry</h2>
-    <p>Enter student details and examination marks</p>
-</header>
+<div class="container">
 
-<main class="home-container">
-    <div class="portal-card" style="max-width:600px;width:100%;margin:auto;">
-
-        <h2 id="examTitle">Loading examination...</h2>
-
-        <form id="studentForm">
-
-            <!-- SESSION 1: STUDENT DETAILS -->
-            <section id="studentDetailsSection">
-
-                <h3>Session 1 – Student Details</h3>
-
-                <label for="studentName">Student Name</label>
-                <input
-                    type="text"
-                    id="studentName"
-                    placeholder="Enter student name"
-                    required
-                    style="width:100%;padding:12px;margin:10px 0 15px;"
-                >
-
-                <label for="registerNo">Register Number</label>
-                <input
-                    type="text"
-                    id="registerNo"
-                    placeholder="Enter register number"
-                    required
-                    style="width:100%;padding:12px;margin:10px 0 15px;"
-                >
-
-                <label for="dateOfBirth">Date of Birth</label>
-                <input
-                    type="date"
-                    id="dateOfBirth"
-                    required
-                    style="width:100%;padding:12px;margin:10px 0 15px;"
-                >
-
-                <label for="fatherName">Father's Name</label>
-                <input
-                    type="text"
-                    id="fatherName"
-                    placeholder="Enter father's name"
-                    required
-                    style="width:100%;padding:12px;margin:10px 0 20px;"
-                >
-
-                <button type="button" class="btn" id="nextBtn">
-                    Next – Enter Marks
-                </button>
-
-            </section>
+    <a href="exams.html" class="back-button">
+        ← Back to Examinations
+    </a>
 
 
-            <!-- SESSION 2: MARKS DETAILS -->
-            <section id="marksSection" style="display:none;">
+    <!-- Examination Header -->
 
-                <h3>Session 2 – Component Marks</h3>
+    <div class="header">
 
-                <div id="studentSummary"
-                     style="background:#f3f6fb;padding:12px;border-radius:8px;margin:15px 0;">
+        <h1>Student Marks Entry</h1>
+
+        <p id="examTitle">
+            Loading examination...
+        </p>
+
+        <span class="status" id="examStatus" hidden>
+            DRAFT
+        </span>
+
+    </div>
+
+
+    <p id="loadingMessage" class="message">
+        Loading examination subjects...
+    </p>
+
+    <p id="successMessage"
+       class="message success"
+       role="status"></p>
+
+
+    <form id="studentForm" hidden novalidate>
+
+
+        <!-- SECTION 1: STUDENT DETAILS -->
+
+        <div class="card">
+
+            <h2>Student Details</h2>
+
+            <fieldset id="detailsFields">
+
+                <div class="details-grid">
+
+                    <div>
+
+                        <label for="studentName">
+                            Student Name
+                        </label>
+
+                        <input
+                            type="text"
+                            id="studentName"
+                            placeholder="Enter student name"
+                            required
+                        >
+
+                    </div>
+
+                    <div>
+
+                        <label for="registerNo">
+                            Register Number
+                        </label>
+
+                        <input
+                            type="text"
+                            id="registerNo"
+                            placeholder="Enter register number"
+                            required
+                        >
+
+                    </div>
+
+                    <div>
+
+                        <label for="dateOfBirth">
+                            Date of Birth
+                        </label>
+
+                        <input
+                            type="date"
+                            id="dateOfBirth"
+                            required
+                        >
+
+                    </div>
+
+                    <div>
+
+                        <label for="fatherName">
+                            Father's Name
+                        </label>
+
+                        <input
+                            type="text"
+                            id="fatherName"
+                            placeholder="Enter father's name"
+                            required
+                        >
+
+                    </div>
+
                 </div>
+
+            </fieldset>
+
+        </div>
+
+
+
+        <!-- SECTION 2: MARKS DETAILS -->
+
+        <div class="card">
+
+            <h2>Marks Details</h2>
+
+
+            <!-- Examination Passing Settings -->
+
+            <div class="passing-settings">
+
+                <div>
+
+                    <strong>Overall Pass Mark:</strong>
+
+                    <span id="overallPassDisplay"></span>
+
+                </div>
+
+                <div>
+
+                    <strong>Passing Method:</strong>
+
+                    <span id="passingMethodDisplay"></span>
+
+                </div>
+
+            </div>
+
+
+            <fieldset id="marksFields">
 
                 <div id="marksList"></div>
 
-                <h3 id="totalDisplay" style="margin:20px 0;">
-                    Total: 0 / 100
-                </h3>
+            </fieldset>
 
-                <button type="button" class="btn" id="backBtn">
-                    Back – Student Details
-                </button>
 
-                <button type="submit" class="btn" id="saveBtn"
-                        style="margin-left:10px;">
+            <!-- Grand Total -->
+
+            <div class="total-box">
+
+                <strong>Grand Total</strong>
+
+                <span
+                    id="totalDisplay"
+                    class="total-value"
+                >
+                    0 / 0
+                </span>
+
+            </div>
+
+
+            <!-- Overall Marks Validation -->
+
+            <div class="validation-row">
+
+                <span>Overall Mark Validation</span>
+
+                <span
+                    id="overallValidation"
+                    class="validation-status muted"
+                >
+                    Pending
+                </span>
+
+            </div>
+
+
+            <!-- Subject-wise Validation -->
+
+            <div
+                class="validation-row"
+                id="subjectValidationRow"
+                hidden
+            >
+
+                <span>Subject-wise Validation</span>
+
+                <span
+                    id="subjectValidation"
+                    class="validation-status muted"
+                >
+                    Pending
+                </span>
+
+            </div>
+
+
+            <!-- Final PASS / FAIL Preview -->
+
+            <div
+                id="resultPreview"
+                class="result-preview pending"
+                aria-live="polite"
+            >
+                Enter all subject marks
+            </div>
+
+        </div>
+
+
+
+        <!-- Save and Clear Form -->
+
+        <div class="card">
+
+            <div class="buttons">
+
+                <button
+                    type="submit"
+                    id="saveBtn"
+                    class="btn save-button"
+                    disabled
+                >
                     Save Student Result
                 </button>
 
-            </section>
+                <button
+                    type="button"
+                    id="clearBtn"
+                    class="btn clear-button"
+                >
+                    Clear Form
+                </button>
 
-        </form>
+            </div>
 
-        <p id="message" style="margin-top:20px;"></p>
+            <p id="message"
+               class="message"
+               role="status"></p>
 
-        <br>
-        <a href="exams.html">Back to Examinations</a>
+        </div>
 
-    </div>
-</main>
+    </form>
+
+</div>
+
+
 
 <script type="module">
+
 import { supabase } from '../js/supabase.js'
 
-// Check teacher login
-const { data: sessionData } = await supabase.auth.getSession()
-
-if (!sessionData.session) {
-    window.location.href = 'login.html'
-    throw new Error('Teacher login required')
-}
 
 // Get examination ID
-const examId = new URLSearchParams(location.search).get('exam')
 
-// Elements
+const examId = new URLSearchParams(
+    window.location.search
+).get('exam')
+
+
+// HTML elements
+
 const form = document.getElementById('studentForm')
+
 const message = document.getElementById('message')
-const marksList = document.getElementById('marksList')
 
-const detailsSection =
-    document.getElementById('studentDetailsSection')
+const successMessage =
+    document.getElementById('successMessage')
 
-const marksSection =
-    document.getElementById('marksSection')
+const loadingMessage =
+    document.getElementById('loadingMessage')
 
-const nextBtn = document.getElementById('nextBtn')
-const backBtn = document.getElementById('backBtn')
-const saveBtn = document.getElementById('saveBtn')
+const marksList =
+    document.getElementById('marksList')
+
+const detailsFields =
+    document.getElementById('detailsFields')
+
+const marksFields =
+    document.getElementById('marksFields')
+
+const saveBtn =
+    document.getElementById('saveBtn')
+
+const clearBtn =
+    document.getElementById('clearBtn')
 
 const studentNameInput =
     document.getElementById('studentName')
@@ -145,191 +626,1032 @@ const dobInput =
 const fatherNameInput =
     document.getElementById('fatherName')
 
-let components = []
+const totalDisplay =
+    document.getElementById('totalDisplay')
+
+const resultPreview =
+    document.getElementById('resultPreview')
+
+const overallPassDisplay =
+    document.getElementById('overallPassDisplay')
+
+const passingMethodDisplay =
+    document.getElementById('passingMethodDisplay')
+
+const overallValidation =
+    document.getElementById('overallValidation')
+
+const subjectValidation =
+    document.getElementById('subjectValidation')
+
+const subjectValidationRow =
+    document.getElementById('subjectValidationRow')
+
+
+// Store examination settings
+
+let examSettings = null
+
+let subjects = []
+
+let markInputs = new Map()
+
+let subjectResults = new Map()
+
+let ready = false
+
+let saving = false
+
 
 // Prevent future dates of birth
+
 const today = new Date()
-const localToday =
-    `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
+
+const localToday = [
+
+    today.getFullYear(),
+
+    String(today.getMonth() + 1).padStart(2, '0'),
+
+    String(today.getDate()).padStart(2, '0')
+
+].join('-')
 
 dobInput.max = localToday
 
-if (!examId) {
-    message.textContent = 'Examination ID is missing.'
-    message.style.color = 'red'
-    form.style.display = 'none'
-    throw new Error('Examination ID missing')
+
+// Student details fields
+
+const detailInputs = [
+
+    studentNameInput,
+
+    registerNoInput,
+
+    dobInput,
+
+    fatherNameInput
+
+]
+
+
+// Display messages
+
+function showMessage(text, type = '') {
+
+    message.textContent = text
+
+    message.className = 'message ' + type
+
 }
 
 
-// Load examination and components
+// Format numbers
+
+function formatNumber(value) {
+
+    return String(Number(value))
+
+}
+
+
+// Display validation status
+
+function setValidation(element, status) {
+
+    element.textContent = status
+
+    element.className = 'validation-status ' + (
+
+        status === 'PASS'
+
+            ? 'success'
+
+            : status === 'FAIL'
+
+                ? 'error'
+
+                : 'muted'
+
+    )
+
+}
+
+
+
+// Load examination and subjects
+
 async function loadExam() {
 
-    const { data: exam, error: examError } = await supabase
-        .from('examinations')
-        .select('exam_name, status')
-        .eq('exam_id', examId)
-        .single()
+    try {
 
-    if (examError || !exam) {
-        message.textContent =
-            examError?.message || 'Examination not found.'
-        message.style.color = 'red'
-        form.style.display = 'none'
-        return
+        if (!examId) {
+
+            throw new Error(
+                'Examination ID is missing.'
+            )
+
+        }
+
+
+        // Verify teacher authentication
+
+        const { data: userData, error: userError } =
+            await supabase.auth.getUser()
+
+        if (userError || !userData?.user) {
+
+            window.location.replace('login.html')
+
+            return
+
+        }
+
+
+        // Verify authorized teacher
+
+        const { data: teacher, error: teacherError } =
+            await supabase
+                .from('teachers')
+                .select('teacher_id')
+                .eq('auth_id', userData.user.id)
+                .maybeSingle()
+
+        if (teacherError) throw teacherError
+
+        if (!teacher) {
+
+            throw new Error(
+                'Access denied. Authorized teachers only.'
+            )
+
+        }
+
+
+        // Load new examination settings
+
+        const { data: exam, error: examError } =
+            await supabase
+                .from('examinations')
+                .select(`
+                    exam_name,
+                    status,
+                    grand_total,
+                    overall_pass_mark,
+                    passing_method
+                `)
+                .eq('exam_id', examId)
+                .maybeSingle()
+
+        if (examError) throw examError
+
+        if (!exam) {
+
+            throw new Error(
+                'Examination not found.'
+            )
+
+        }
+
+
+        document.getElementById('examTitle')
+            .textContent = exam.exam_name
+
+
+        // Allow entry only for DRAFT examinations
+
+        if (exam.status !== 'DRAFT') {
+
+            throw new Error(
+                'Unpublish this examination before entering marks.'
+            )
+
+        }
+
+
+        const grand = Number(exam.grand_total)
+
+        const overallPass = Number(exam.overall_pass_mark)
+
+
+        // Validate examination configuration
+
+        if (
+            exam.grand_total === null ||
+            exam.overall_pass_mark === null ||
+            !Number.isFinite(grand) ||
+            grand <= 0 ||
+            !Number.isFinite(overallPass) ||
+            overallPass < 0 ||
+            overallPass > grand ||
+            ![
+                'OVERALL_AND_SUBJECTS',
+                'OVERALL_ONLY'
+            ].includes(exam.passing_method)
+        ) {
+
+            throw new Error(
+                'Invalid examination passing settings.'
+            )
+
+        }
+
+
+        examSettings = {
+
+            grandTotal: grand,
+
+            overallPassMark: overallPass,
+
+            passingMethod: exam.passing_method
+
+        }
+
+
+        document.getElementById('examStatus')
+            .hidden = false
+
+
+        // Display examination passing criteria
+
+        overallPassDisplay.textContent =
+
+            `${formatNumber(overallPass)} / ${formatNumber(grand)}`
+
+
+        passingMethodDisplay.textContent =
+
+            examSettings.passingMethod === 'OVERALL_AND_SUBJECTS'
+
+                ? 'Overall + Subject-wise Pass'
+
+                : 'Overall Pass Only'
+
+
+
+        // Load subjects
+        // Existing database table names are retained
+
+        const { data, error } = await supabase
+            .from('exam_components')
+            .select(`
+                component_id,
+                component_name,
+                max_marks,
+                pass_mark,
+                sort_order
+            `)
+            .eq('exam_id', examId)
+            .order('sort_order', {
+                ascending: true
+            })
+
+        if (error) throw error
+
+        subjects = data || []
+
+
+        if (subjects.length === 0) {
+
+            throw new Error(
+                'No subjects found. Configure subjects first.'
+            )
+
+        }
+
+
+        // Verify subject settings
+
+        const invalidSubjects = subjects.some(subject => {
+
+            const max = Number(subject.max_marks)
+
+            const pass = subject.pass_mark
+
+
+            return (
+
+                subject.max_marks === null ||
+
+                !Number.isFinite(max) ||
+
+                max <= 0 ||
+
+                (
+                    pass !== null &&
+
+                    (
+                        !Number.isFinite(Number(pass)) ||
+
+                        Number(pass) < 0 ||
+
+                        Number(pass) > max
+                    )
+                )
+
+            )
+
+        })
+
+
+        if (invalidSubjects) {
+
+            throw new Error(
+                'One or more subjects have invalid marks settings.'
+            )
+
+        }
+
+
+        // Verify subject total matches examination grand total
+
+        const subjectMaximumTotal = subjects.reduce(
+
+            (total, subject) =>
+
+                total + Number(subject.max_marks),
+
+            0
+
+        )
+
+
+        if (
+            Math.abs(
+                subjectMaximumTotal - grand
+            ) > 0.00000001
+        ) {
+
+            throw new Error(
+
+                'Subject maximum marks do not match the examination grand total. Edit examination settings first.'
+
+            )
+
+        }
+
+
+        // Show subject-wise validation only when applicable
+
+        subjectValidationRow.hidden = !subjects.some(
+
+            subject => subject.pass_mark !== null
+
+        )
+
+
+        renderSubjects()
+
+
+        ready = true
+
+        loadingMessage.hidden = true
+
+        form.hidden = false
+
+        calculateResult()
+
+
+    } catch (error) {
+
+        console.error('Loading error:', error)
+
+        loadingMessage.textContent =
+
+            error.message || 'Unable to load examination.'
+
+        loadingMessage.className = 'message error'
+
+        form.hidden = true
+
+        ready = false
+
     }
 
-    if (exam.status !== 'DRAFT') {
-        message.textContent =
-            'This examination is already published.'
-        message.style.color = 'red'
-        form.style.display = 'none'
-        return
-    }
+}
 
-    document.getElementById('examTitle').textContent =
-        exam.exam_name
 
-    const { data, error } = await supabase
-        .from('exam_components')
-        .select('component_id, component_name, max_marks, pass_mark, sort_order')
-        .eq('exam_id', examId)
-        .order('sort_order')
 
-    if (error) {
-        message.textContent = error.message
-        message.style.color = 'red'
-        form.style.display = 'none'
-        return
-    }
+// Create subject mark fields
 
-    components = data || []
+function renderSubjects() {
 
-    if (components.length === 0) {
-        message.textContent =
-            'No components found. Please configure components first.'
-        message.style.color = 'red'
-        form.style.display = 'none'
-        return
-    }
+    marksList.replaceChildren()
 
-    marksList.innerHTML = ''
+    markInputs.clear()
 
-    components.forEach(component => {
+    subjectResults.clear()
+
+
+    subjects.forEach(subject => {
 
         const row = document.createElement('div')
-        row.style.margin = '18px 0'
+
+        row.className = 'subject-row'
+
+
+        // Subject information
+
+        const info = document.createElement('div')
+
 
         const label = document.createElement('label')
 
-        label.textContent =
-            `${component.component_name} (Maximum: ${component.max_marks})`
+        label.className = 'subject-name'
+
+        label.textContent = subject.component_name
+
+        label.htmlFor =
+            `mark-${subject.component_id}`
+
+
+        const details = document.createElement('div')
+
+        details.className = 'subject-info'
+
+
+        // Hide pass mark when individual validation is OFF
+
+        details.textContent =
+
+            `Maximum: ${formatNumber(subject.max_marks)}`
+
+
+        if (subject.pass_mark !== null) {
+
+            details.textContent +=
+
+                ` | Pass mark: ${formatNumber(subject.pass_mark)}`
+
+        }
+
+
+        info.append(label, details)
+
+
+        // Individual subject result
+
+        const individualResult =
+            document.createElement('span')
+
+        individualResult.className = 'subject-result'
+
+        individualResult.hidden = true
+
+        info.appendChild(individualResult)
+
+
+        subjectResults.set(
+
+            subject.component_id,
+
+            individualResult
+
+        )
+
+
+        // Mark input
+
+        const field = document.createElement('div')
+
+        field.className = 'mark-field'
+
 
         const input = document.createElement('input')
 
         input.type = 'number'
-        input.className = 'markInput'
-        input.dataset.id = component.component_id
+
+        input.id = `mark-${subject.component_id}`
+
+        input.className = 'mark-input'
 
         input.min = '0'
-        input.max = component.max_marks
+
+        input.max = String(subject.max_marks)
+
         input.step = '0.01'
+
         input.required = true
 
-        input.placeholder =
-            `Enter marks (0 - ${component.max_marks})`
+        input.inputMode = 'decimal'
 
-        input.style.cssText =
-            'width:100%;padding:12px;margin-top:8px;'
+        input.placeholder = '0'
 
-        // Restrict marks immediately when entered
+
         input.addEventListener('input', () => {
 
-            const enteredValue = Number(input.value)
-            const maximum = Number(component.max_marks)
+            successMessage.textContent = ''
 
-            if (input.value !== '' && enteredValue > maximum) {
-                input.value = String(maximum)
-            }
+            calculateResult()
 
-            calculateTotal()
         })
 
-        row.append(label, input)
+
+        markInputs.set(
+
+            subject.component_id,
+
+            input
+
+        )
+
+
+        const maximum = document.createElement('span')
+
+        maximum.textContent =
+
+            `/ ${formatNumber(subject.max_marks)}`
+
+
+        field.append(input, maximum)
+
+        row.append(info, field)
+
         marksList.appendChild(row)
+
     })
 
-    calculateTotal()
 }
 
 
-// Calculate total marks
-function calculateTotal() {
 
-    let total = 0
+// Check student details
 
-    document.querySelectorAll('.markInput').forEach(input => {
-        total += Number(input.value) || 0
-    })
+function detailsComplete() {
 
-    document.getElementById('totalDisplay').textContent =
-        `Total: ${total.toFixed(2)} / 100`
+    return detailInputs.every(field => {
+
+        return (
+
+            field.value.trim() !== '' &&
+
+            field.checkValidity()
+
+        )
+
+    }) && dobInput.value <= localToday
+
 }
 
 
-// SESSION 1 → SESSION 2
-nextBtn.addEventListener('click', () => {
 
-    message.textContent = ''
+// Calculate grand total and PASS / FAIL
 
-    if (!studentNameInput.checkValidity() ||
-        !registerNoInput.checkValidity() ||
-        !dobInput.checkValidity() ||
-        !fatherNameInput.checkValidity()) {
+function calculateResult() {
 
-        form.reportValidity()
-        return
+    let totalHundredths = 0
+
+    let complete = true
+
+    let invalid = false
+
+    let allSubjectsPassed = true
+
+
+    if (!examSettings) {
+
+        saveBtn.disabled = true
+
+        return null
+
     }
 
-    // Show student details in marks session
-    document.getElementById('studentSummary').textContent =
-        `Student: ${studentNameInput.value.trim()} | Register No: ${registerNoInput.value.trim()}`
 
-    // Disable details fields while in Session 2
-    // Their values remain available for saving.
-    studentNameInput.disabled = true
-    registerNoInput.disabled = true
-    dobInput.disabled = true
-    fatherNameInput.disabled = true
+    subjects.forEach(subject => {
 
-    detailsSection.style.display = 'none'
-    marksSection.style.display = 'block'
+        const input =
+            markInputs.get(subject.component_id)
 
-    window.scrollTo(0, 0)
+        const individualResult =
+            subjectResults.get(subject.component_id)
+
+
+        const max = Number(subject.max_marks)
+
+
+        input.classList.remove('invalid')
+
+        individualResult.hidden = true
+
+
+        // Check invalid input
+
+        if (input.validity.badInput) {
+
+            invalid = true
+
+            input.classList.add('invalid')
+
+            return
+
+        }
+
+
+        if (input.value === '') {
+
+            complete = false
+
+            return
+
+        }
+
+
+        const mark = Number(input.value)
+
+
+        // Validate mark range and decimal precision
+
+        if (
+
+            !Number.isFinite(mark) ||
+
+            mark < 0 ||
+
+            mark > max ||
+
+            input.validity.stepMismatch
+
+        ) {
+
+            invalid = true
+
+            input.classList.add('invalid')
+
+            return
+
+        }
+
+
+        // Use integer hundredths to avoid decimal sum errors
+
+        totalHundredths += Math.round(mark * 100)
+
+
+        // Only validate subjects having a pass mark
+
+        if (subject.pass_mark !== null) {
+
+            const subjectPassed =
+
+                mark >= Number(subject.pass_mark)
+
+
+            if (!subjectPassed) {
+
+                allSubjectsPassed = false
+
+            }
+
+
+            individualResult.textContent =
+
+                subjectPassed ? 'PASS' : 'FAIL'
+
+
+            individualResult.className =
+
+                'subject-result ' +
+
+                (subjectPassed ? 'pass' : 'fail')
+
+
+            individualResult.hidden = false
+
+        }
+
+    })
+
+
+    const total = totalHundredths / 100
+
+
+    // Validate overall marks
+
+    const overallPassed =
+
+        total >= examSettings.overallPassMark
+
+
+    // Calculate final result according to selected method
+
+    let finalPassed
+
+
+    if (
+        examSettings.passingMethod ===
+        'OVERALL_AND_SUBJECTS'
+    ) {
+
+        // OPTION A
+
+        finalPassed =
+
+            overallPassed && allSubjectsPassed
+
+    } else {
+
+        // OPTION B
+
+        finalPassed = overallPassed
+
+    }
+
+
+
+    // Update grand total
+
+    totalDisplay.textContent = invalid
+
+        ? `— / ${formatNumber(examSettings.grandTotal)}`
+
+        : `${formatNumber(total)} / ${formatNumber(examSettings.grandTotal)}`
+
+
+
+    // Update validation status
+
+    if (invalid || !complete) {
+
+        setValidation(overallValidation, 'Pending')
+
+        setValidation(subjectValidation, 'Pending')
+
+    } else {
+
+        setValidation(
+
+            overallValidation,
+
+            overallPassed ? 'PASS' : 'FAIL'
+
+        )
+
+        setValidation(
+
+            subjectValidation,
+
+            allSubjectsPassed ? 'PASS' : 'FAIL'
+
+        )
+
+    }
+
+
+
+    // Display final result preview
+
+    if (invalid) {
+
+        resultPreview.textContent =
+
+            'Enter marks within the allowed range, with up to two decimal places.'
+
+        resultPreview.className =
+
+            'result-preview fail'
+
+    } else if (!complete) {
+
+        resultPreview.textContent =
+
+            'Enter all subject marks'
+
+        resultPreview.className =
+
+            'result-preview pending'
+
+    } else if (finalPassed) {
+
+        resultPreview.textContent =
+
+            'Final Result Preview: PASS'
+
+        resultPreview.className =
+
+            'result-preview pass'
+
+    } else {
+
+        resultPreview.textContent =
+
+            'Final Result Preview: FAIL'
+
+        resultPreview.className =
+
+            'result-preview fail'
+
+    }
+
+
+
+    // Enable saving when all details and marks are valid
+    // Students with FAIL results can also be saved
+
+    saveBtn.disabled =
+
+        !ready ||
+
+        saving ||
+
+        !detailsComplete() ||
+
+        subjects.length === 0 ||
+
+        invalid ||
+
+        !complete
+
+
+    return {
+
+        total,
+
+        complete,
+
+        invalid,
+
+        overallPassed,
+
+        allSubjectsPassed,
+
+        finalPassed
+
+    }
+
+}
+
+
+
+// Recheck student details when changed
+
+detailInputs.forEach(input => {
+
+    input.addEventListener('input', () => {
+
+        successMessage.textContent = ''
+
+        calculateResult()
+
+    })
+
+    input.addEventListener(
+        'change',
+        calculateResult
+    )
+
 })
 
 
-// SESSION 2 → SESSION 1
-backBtn.addEventListener('click', () => {
 
-    studentNameInput.disabled = false
-    registerNoInput.disabled = false
-    dobInput.disabled = false
-    fatherNameInput.disabled = false
+// Validate student details
 
-    marksSection.style.display = 'none'
-    detailsSection.style.display = 'block'
+function validateDetails() {
 
-    message.textContent = ''
+    for (const field of detailInputs) {
+
+        if (!field.value.trim()) {
+
+            showMessage(
+
+                'Please complete all student details.',
+
+                'error'
+
+            )
+
+            field.focus()
+
+            return false
+
+        }
+
+
+        if (!field.checkValidity()) {
+
+            field.reportValidity()
+
+            return false
+
+        }
+
+    }
+
+
+    if (dobInput.value > localToday) {
+
+        showMessage(
+
+            'Date of birth cannot be in the future.',
+
+            'error'
+
+        )
+
+        return false
+
+    }
+
+
+    return true
+
+}
+
+
+
+// Reset student entry form
+
+function resetForm() {
+
+    form.reset()
+
+    showMessage('')
+
+    calculateResult()
 
     window.scrollTo(0, 0)
+
+    studentNameInput.focus()
+
+}
+
+
+
+// Clear Form button
+
+clearBtn.addEventListener('click', () => {
+
+    if (saving) return
+
+
+    const hasData = [
+
+        ...detailInputs,
+
+        ...markInputs.values()
+
+    ].some(input => input.value !== '')
+
+
+    if (hasData) {
+
+        const confirmed = confirm(
+
+            'Clear all entered student details and marks?'
+
+        )
+
+        if (!confirmed) return
+
+    }
+
+
+    successMessage.textContent = ''
+
+    resetForm()
+
 })
 
 
-// SAVE STUDENT RESULT
+
+// Save student result
+
 form.addEventListener('submit', async event => {
 
     event.preventDefault()
+
+
+    if (!ready || saving) return
+
+
+    showMessage('')
+
+    successMessage.textContent = ''
+
+
+    if (!validateDetails()) return
+
+
+    const validation = calculateResult()
+
+
+    if (
+        !validation ||
+        validation.invalid ||
+        !validation.complete
+    ) {
+
+        showMessage(
+
+            'Please enter valid marks for every subject.',
+
+            'error'
+
+        )
+
+        return
+
+    }
+
 
     const studentName =
         studentNameInput.value.trim()
@@ -343,126 +1665,159 @@ form.addEventListener('submit', async event => {
     const fatherName =
         fatherNameInput.value.trim()
 
-    const inputs = [
-        ...document.querySelectorAll('.markInput')
-    ]
 
-    if (
-        !studentName ||
-        !registerNo ||
-        !dateOfBirth ||
-        !fatherName
-    ) {
-        message.textContent =
-            'Please complete all student details.'
 
-        message.style.color = 'red'
-        return
-    }
+    // Prepare subject marks for the existing database function
 
-    if (inputs.length !== components.length) {
-        message.textContent =
-            'Component marks are incomplete.'
+    const marks = subjects.map(subject => ({
 
-        message.style.color = 'red'
-        return
-    }
+        component_id: subject.component_id,
 
-    // Validate every mark again before saving
-    const invalidMarks = inputs.some(input => {
+        marks_obtained: Number(
 
-        const value = input.value
-        const mark = Number(value)
-        const maximum = Number(input.max)
+            markInputs.get(subject.component_id).value
 
-        return (
-            value === '' ||
-            !Number.isFinite(mark) ||
-            mark < 0 ||
-            mark > maximum
         )
-    })
 
-    if (invalidMarks) {
-        message.textContent =
-            'Please enter valid marks within the maximum limit.'
-
-        message.style.color = 'red'
-        return
-    }
-
-    const marks = inputs.map(input => ({
-        component_id: input.dataset.id,
-        marks_obtained: Number(input.value)
     }))
 
-    message.textContent =
-        'Saving student result...'
 
-    message.style.color = 'black'
+
+    // Confirm student details and result
+
+    const confirmed = confirm(
+
+        `Save examination result for "${studentName}"?\n\n` +
+
+        `Register Number: ${registerNo}\n` +
+
+        `Grand Total: ${formatNumber(validation.total)} / ${formatNumber(examSettings.grandTotal)}\n` +
+
+        `Result Preview: ${validation.finalPassed ? 'PASS' : 'FAIL'}`
+
+    )
+
+
+    if (!confirmed) return
+
+
+
+    // Prevent multiple submissions
+
+    saving = true
 
     saveBtn.disabled = true
+
+    clearBtn.disabled = true
+
+    detailsFields.disabled = true
+
+    marksFields.disabled = true
+
     saveBtn.textContent = 'Saving...'
+
+    showMessage('Saving student result...')
+
+
 
     try {
 
         const { data, error } = await supabase.rpc(
+
             'save_student_result',
+
             {
+
                 p_exam_id: examId,
+
                 p_student_name: studentName,
+
                 p_register_no: registerNo,
+
                 p_date_of_birth: dateOfBirth,
+
                 p_father_name: fatherName,
+
                 p_marks: marks
+
             }
+
         )
 
-        if (error) {
-            throw error
+
+        if (error) throw error
+
+
+        if (!data) {
+
+            throw new Error(
+
+                'Student result could not be saved.'
+
+            )
+
         }
 
-        message.textContent =
-            'Student result saved successfully!'
 
-        message.style.color = 'green'
 
-        // Reset form after successful save
-        form.reset()
+        // Reset form for next student
 
-        studentNameInput.disabled = false
-        registerNoInput.disabled = false
-        dobInput.disabled = false
-        fatherNameInput.disabled = false
+        saving = false
 
-        marksSection.style.display = 'none'
-        detailsSection.style.display = 'block'
+        detailsFields.disabled = false
 
-        calculateTotal()
+        marksFields.disabled = false
 
-        window.scrollTo(0, 0)
 
-    } catch (err) {
+        resetForm()
 
-        message.textContent =
-            'Unable to save result: ' + err.message
 
-        message.style.color = 'red'
+        successMessage.textContent =
 
-        console.error('Save result error:', err)
+            `Student result saved successfully for ${studentName}!`
+
+
+    } catch (error) {
+
+        console.error('Save result error:', error)
+
+
+        showMessage(
+
+            'Unable to save result: ' + error.message,
+
+            'error'
+
+        )
+
 
     } finally {
 
-        saveBtn.disabled = false
+        saving = false
+
+        detailsFields.disabled = false
+
+        marksFields.disabled = false
+
+        clearBtn.disabled = false
+
         saveBtn.textContent = 'Save Student Result'
+
+        calculateResult()
+
     }
+
 })
 
 
-// Start loading
+
+// Start loading examination
+
 loadExam()
 
 </script>
+
+<script src="../js/back-button.js"></script>
 
 </body>
 </html>

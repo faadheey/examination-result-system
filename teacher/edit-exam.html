@@ -1,0 +1,1717 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Examination</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px 15px;
+            font-family: Arial, sans-serif;
+            background: #f3f5fa;
+            color: #17213b;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+        }
+
+        .header {
+            background: #12244a;
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 22px;
+        }
+
+        .header h1 {
+            margin: 0 0 12px;
+            font-size: 28px;
+        }
+
+        .header p {
+            color: #dce4f5;
+            margin: 8px 0;
+        }
+
+        .status {
+            display: inline-block;
+            background: #fff2d8;
+            color: #996000;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+
+        .card h2 {
+            margin: 0 0 20px;
+            color: #12244a;
+            font-size: 21px;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        input[type="text"],
+        input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccd2df;
+            border-radius: 7px;
+            font-size: 16px;
+            color: #17213b;
+            background: white;
+        }
+
+        input:focus-visible {
+            outline: 2px solid #12244a;
+            outline-offset: 2px;
+        }
+
+        .help-text {
+            color: #68738b;
+            font-size: 13px;
+            line-height: 1.5;
+            margin-top: 8px;
+        }
+
+        fieldset {
+            border: none;
+            padding: 0;
+            margin: 0;
+            min-width: 0;
+        }
+
+        .subject-card {
+            border: 1px solid #dce1ea;
+            border-radius: 10px;
+            padding: 18px;
+            margin-bottom: 16px;
+            background: #fafbfe;
+        }
+
+        .subject-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .subject-number {
+            color: #12244a;
+            font-size: 16px;
+            margin: 0;
+        }
+
+        .remove-button {
+            border: none;
+            background: #fde8e8;
+            color: #d32f2f;
+            font-size: 13px;
+            font-weight: bold;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .toggle-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-top: 22px;
+            padding: 14px 0;
+            border-top: 1px solid #e5e8ef;
+        }
+
+        .toggle-title {
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .toggle-description {
+            font-size: 12px;
+            color: #68738b;
+            margin-top: 6px;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 46px;
+            height: 26px;
+            flex-shrink: 0;
+            margin: 0;
+        }
+
+        .switch input {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            margin: 0;
+            cursor: pointer;
+        }
+
+        .slider {
+            position: absolute;
+            inset: 0;
+            background: #aab2bf;
+            border-radius: 30px;
+            transition: 0.2s;
+            pointer-events: none;
+        }
+
+        .slider::before {
+            content: "";
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            left: 3px;
+            bottom: 3px;
+            background: white;
+            border-radius: 50%;
+            transition: 0.2s;
+        }
+
+        .switch input:checked + .slider {
+            background: #16834a;
+        }
+
+        .switch input:checked + .slider::before {
+            transform: translateX(20px);
+        }
+
+        .switch input:focus-visible + .slider {
+            outline: 2px solid #12244a;
+            outline-offset: 3px;
+        }
+
+        .pass-mark-field {
+            margin-top: 10px;
+        }
+
+        .add-button {
+            width: 100%;
+            padding: 13px;
+            border: 1px dashed #12244a;
+            border-radius: 8px;
+            background: white;
+            color: #12244a;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .total-box {
+            background: #f3f5fa;
+            border-radius: 8px;
+            padding: 18px;
+            margin-top: 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .total-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #12244a;
+        }
+
+        .validation-message {
+            padding: 13px;
+            margin-top: 12px;
+            border-radius: 7px;
+            font-size: 14px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .valid {
+            background: #e2f6e9;
+            color: #16834a;
+        }
+
+        .invalid {
+            background: #fde8e8;
+            color: #d32f2f;
+        }
+
+        .pending {
+            background: #fff2d8;
+            color: #996000;
+        }
+
+        .notice {
+            background: #fff2d8;
+            color: #996000;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            border: 1px solid #dce1ea;
+            border-radius: 9px;
+            padding: 17px;
+            margin-bottom: 14px;
+            cursor: pointer;
+            font-weight: normal;
+        }
+
+        .radio-option:has(input:checked) {
+            background: #f0f4fc;
+            border-color: #12244a;
+        }
+
+        .radio-option input {
+            accent-color: #12244a;
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+            margin: 2px 0 0;
+        }
+
+        .radio-title {
+            font-size: 15px;
+            font-weight: bold;
+            color: #12244a;
+        }
+
+        .radio-description {
+            font-size: 13px;
+            line-height: 1.6;
+            color: #68738b;
+            margin-top: 8px;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 7px;
+            text-align: center;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .save-button {
+            background: #16834a;
+            color: white;
+        }
+
+        .cancel-button {
+            background: #e5e8ef;
+            color: #12244a;
+        }
+
+        .back-button {
+            display: inline-block;
+            background: #12244a;
+            color: white;
+            padding: 12px 18px;
+            border-radius: 7px;
+            text-decoration: none;
+            margin-bottom: 20px;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .message {
+            text-align: center;
+            font-weight: bold;
+            margin: 15px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .error {
+            color: #d32f2f;
+        }
+
+        .success {
+            color: #16834a;
+        }
+
+        .message:empty {
+            display: none;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        @media (max-width: 550px) {
+
+            .details-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .card {
+                padding: 18px;
+            }
+
+            .subject-card {
+                padding: 15px;
+            }
+
+            .buttons {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 23px;
+            }
+
+            .total-value {
+                font-size: 20px;
+            }
+
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a href="exams.html" class="back-button">
+        ← Back to Examinations
+    </a>
+
+    <div class="header">
+
+        <h1>Edit Examination</h1>
+
+        <p id="examTitle">
+            Loading examination...
+        </p>
+
+        <span id="examStatus"
+              class="status"
+              hidden>
+        </span>
+
+    </div>
+
+    <p id="loadingMessage" class="message">
+        Loading examination settings...
+    </p>
+
+    <form id="examForm" hidden>
+
+        <fieldset id="formFields">
+
+            <!-- SECTION 1: EXAMINATION DETAILS -->
+
+            <div class="card">
+
+                <h2>1. Examination Details</h2>
+
+                <div class="details-grid">
+
+                    <div class="full-width">
+
+                        <label for="examName">
+                            Examination Name
+                        </label>
+
+                        <input
+                            type="text"
+                            id="examName"
+                            required
+                        >
+
+                    </div>
+
+                    <div>
+
+                        <label for="grandTotal">
+                            Grand Total Marks
+                        </label>
+
+                        <input
+                            type="number"
+                            id="grandTotal"
+                            min="0"
+                            step="any"
+                            required
+                        >
+
+                        <p class="help-text">
+                            Maximum marks for the entire examination.
+                        </p>
+
+                    </div>
+
+                    <div>
+
+                        <label for="overallPassMark">
+                            Overall Pass Mark
+                        </label>
+
+                        <input
+                            type="number"
+                            id="overallPassMark"
+                            min="0"
+                            step="any"
+                            required
+                        >
+
+                        <p class="help-text">
+                            Minimum total marks required to pass.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- SECTION 2: SUBJECT DETAILS -->
+
+            <div class="card">
+
+                <h2>2. Subject Details</h2>
+
+                <div id="protectionNotice"
+                     class="notice"
+                     hidden>
+                </div>
+
+                <div id="subjectsList"></div>
+
+                <button
+                    type="button"
+                    id="addSubjectBtn"
+                    class="add-button"
+                >
+                    + Add Subject
+                </button>
+
+                <div class="total-box">
+
+                    <strong>Total Subject Marks</strong>
+
+                    <span id="subjectTotal"
+                          class="total-value">
+                    </span>
+
+                </div>
+
+                <div
+                    id="totalValidation"
+                    class="validation-message pending"
+                    aria-live="polite"
+                >
+                    Checking subject maximum marks...
+                </div>
+
+            </div>
+
+
+            <!-- SECTION 3: PASSING METHOD -->
+
+            <div class="card">
+
+                <h2>3. Examination Passing Method</h2>
+
+                <label class="radio-option">
+
+                    <input
+                        type="radio"
+                        name="passingMethod"
+                        value="OVERALL_AND_SUBJECTS"
+                        required
+                    >
+
+                    <div>
+
+                        <div class="radio-title">
+                            Option A — Overall + Subject-wise Pass
+                        </div>
+
+                        <div class="radio-description">
+                            Students must achieve the overall pass mark
+                            and pass every subject with individual
+                            pass validation enabled.
+                        </div>
+
+                    </div>
+
+                </label>
+
+
+                <label class="radio-option">
+
+                    <input
+                        type="radio"
+                        name="passingMethod"
+                        value="OVERALL_ONLY"
+                        required
+                    >
+
+                    <div>
+
+                        <div class="radio-title">
+                            Option B — Overall Pass Only
+                        </div>
+
+                        <div class="radio-description">
+                            Only the overall pass mark determines
+                            the final PASS or FAIL result.
+
+                            Individual subject results are displayed
+                            separately.
+                        </div>
+
+                    </div>
+
+                </label>
+
+            </div>
+
+
+            <!-- SAVE AND CANCEL -->
+
+            <div class="card">
+
+                <div class="buttons">
+
+                    <button
+                        type="submit"
+                        id="saveBtn"
+                        class="btn save-button"
+                        disabled
+                    >
+                        Save Changes
+                    </button>
+
+                    <a
+                        href="exams.html"
+                        class="btn cancel-button"
+                    >
+                        Cancel
+                    </a>
+
+                </div>
+
+                <p id="message"
+                   class="message"
+                   role="status">
+                </p>
+
+            </div>
+
+        </fieldset>
+
+    </form>
+
+</div>
+
+
+<script type="module">
+
+import { supabase } from '../js/supabase.js'
+
+
+// Get examination ID
+
+const examId = new URLSearchParams(
+    window.location.search
+).get('exam')
+
+
+// HTML elements
+
+const form = document.getElementById('examForm')
+
+const formFields = document.getElementById('formFields')
+
+const examName = document.getElementById('examName')
+
+const grandTotal = document.getElementById('grandTotal')
+
+const overallPassMark =
+    document.getElementById('overallPassMark')
+
+const subjectsList =
+    document.getElementById('subjectsList')
+
+const addSubjectBtn =
+    document.getElementById('addSubjectBtn')
+
+const subjectTotal =
+    document.getElementById('subjectTotal')
+
+const totalValidation =
+    document.getElementById('totalValidation')
+
+const protectionNotice =
+    document.getElementById('protectionNotice')
+
+const loadingMessage =
+    document.getElementById('loadingMessage')
+
+const saveBtn =
+    document.getElementById('saveBtn')
+
+const message =
+    document.getElementById('message')
+
+
+let subjectCounter = 0
+
+let hasResults = false
+
+let ready = false
+
+let saving = false
+
+let saved = false
+
+
+// Display messages
+
+function showMessage(text, type = '') {
+
+    message.textContent = text
+
+    message.className = 'message ' + type
+
+}
+
+
+// Format numbers
+
+function formatNumber(value) {
+
+    return String(Number(value.toFixed(10)))
+
+}
+
+
+// Create subject card
+
+function addSubject(
+    componentId = null,
+    name = '',
+    maxMarks = '',
+    passMark = null
+) {
+
+    subjectCounter++
+
+    const id = subjectCounter
+
+    const card = document.createElement('div')
+
+    card.className = 'subject-card'
+
+    // Preserve existing subject ID
+
+    card.dataset.componentId = componentId || ''
+
+
+    card.innerHTML = `
+
+        <div class="subject-header">
+
+            <h3 class="subject-number"></h3>
+
+            <button
+                type="button"
+                class="remove-button"
+            >
+                Remove
+            </button>
+
+        </div>
+
+        <div class="details-grid">
+
+            <div>
+
+                <label for="subjectName-${id}">
+                    Subject Name
+                </label>
+
+                <input
+                    type="text"
+                    id="subjectName-${id}"
+                    class="subject-name"
+                    placeholder="Enter subject name"
+                    required
+                >
+
+            </div>
+
+            <div>
+
+                <label for="maxMarks-${id}">
+                    Maximum Marks
+                </label>
+
+                <input
+                    type="number"
+                    id="maxMarks-${id}"
+                    class="max-marks"
+                    min="0"
+                    step="any"
+                    required
+                >
+
+            </div>
+
+        </div>
+
+        <div class="toggle-row">
+
+            <div>
+
+                <div class="toggle-title">
+                    Individual Pass Mark
+                </div>
+
+                <div class="toggle-description">
+                    Enable subject-wise PASS/FAIL validation
+                </div>
+
+            </div>
+
+            <label class="switch">
+
+                <input
+                    type="checkbox"
+                    class="pass-enabled"
+                    aria-label="Enable individual pass mark"
+                >
+
+                <span class="slider"></span>
+
+            </label>
+
+        </div>
+
+        <div class="pass-mark-field" hidden>
+
+            <label for="passMark-${id}">
+                Subject Pass Mark
+            </label>
+
+            <input
+                type="number"
+                id="passMark-${id}"
+                class="pass-mark"
+                min="0"
+                step="any"
+                placeholder="Enter subject pass mark"
+                disabled
+            >
+
+        </div>
+
+    `
+
+
+    const nameInput =
+        card.querySelector('.subject-name')
+
+    const maxInput =
+        card.querySelector('.max-marks')
+
+    const passToggle =
+        card.querySelector('.pass-enabled')
+
+    const passInput =
+        card.querySelector('.pass-mark')
+
+    const passField =
+        card.querySelector('.pass-mark-field')
+
+    const removeButton =
+        card.querySelector('.remove-button')
+
+
+    // Load existing values
+
+    nameInput.value = name
+
+    maxInput.value = maxMarks
+
+    passToggle.checked = passMark !== null
+
+    passInput.value = passMark ?? ''
+
+
+    // Handle optional pass mark
+
+    function updatePassField() {
+
+        passField.hidden = !passToggle.checked
+
+        passInput.disabled = !passToggle.checked
+
+        passInput.required = passToggle.checked
+
+        if (maxInput.value !== '') {
+
+            passInput.max = maxInput.value
+
+        } else {
+
+            passInput.removeAttribute('max')
+
+        }
+
+        validateForm()
+
+    }
+
+
+    passToggle.addEventListener(
+        'change',
+        updatePassField
+    )
+
+    maxInput.addEventListener(
+        'input',
+        updatePassField
+    )
+
+    nameInput.addEventListener(
+        'input',
+        validateForm
+    )
+
+    passInput.addEventListener(
+        'input',
+        validateForm
+    )
+
+
+    // Remove subject
+
+    removeButton.addEventListener('click', () => {
+
+        if (saving || saved || hasResults) return
+
+        if (subjectsList.children.length <= 1) return
+
+        const confirmed = confirm(
+            `Remove "${nameInput.value.trim() || 'this subject'}"?`
+        )
+
+        if (!confirmed) return
+
+        card.remove()
+
+        updateSubjectNumbers()
+
+        validateForm()
+
+    })
+
+
+    subjectsList.appendChild(card)
+
+    updatePassField()
+
+    updateSubjectNumbers()
+
+}
+
+
+// Update subject numbering
+
+function updateSubjectNumbers() {
+
+    const cards = [
+        ...subjectsList.querySelectorAll('.subject-card')
+    ]
+
+    cards.forEach((card, index) => {
+
+        card.querySelector('.subject-number')
+            .textContent = `Subject ${index + 1}`
+
+        card.querySelector('.remove-button')
+            .disabled = hasResults || cards.length <= 1
+
+    })
+
+    addSubjectBtn.disabled = hasResults
+
+}
+
+
+// Read and validate subjects
+
+function readSubjects() {
+
+    const cards = [
+        ...subjectsList.querySelectorAll('.subject-card')
+    ]
+
+    const subjects = []
+
+    const names = new Set()
+
+    let total = 0
+
+    let error = ''
+
+
+    if (cards.length === 0) {
+
+        error = 'At least one subject is required.'
+
+    }
+
+
+    for (const card of cards) {
+
+        const nameInput =
+            card.querySelector('.subject-name')
+
+        const maxInput =
+            card.querySelector('.max-marks')
+
+        const passToggle =
+            card.querySelector('.pass-enabled')
+
+        const passInput =
+            card.querySelector('.pass-mark')
+
+
+        const name = nameInput.value.trim()
+
+        const max = Number(maxInput.value)
+
+        const pass = passToggle.checked
+            ? Number(passInput.value)
+            : null
+
+
+        // Validate subject name
+
+        if (!name) {
+
+            error ||= 'Enter all subject names.'
+
+        }
+
+
+        // Prevent duplicate names
+
+        const normalizedName = name.toLowerCase()
+
+        if (name && names.has(normalizedName)) {
+
+            error ||= `Duplicate subject: ${name}`
+
+        }
+
+        if (name) {
+
+            names.add(normalizedName)
+
+        }
+
+
+        // Validate maximum marks
+
+        if (
+            maxInput.value === '' ||
+            !Number.isFinite(max) ||
+            max <= 0
+        ) {
+
+            error ||= `Invalid maximum marks for ${name || 'subject'}.`
+
+        } else {
+
+            total += max
+
+        }
+
+
+        // Validate individual pass mark
+
+        if (passToggle.checked) {
+
+            if (
+                passInput.value === '' ||
+                !Number.isFinite(pass) ||
+                pass < 0 ||
+                pass > max
+            ) {
+
+                error ||= `Invalid pass mark for ${name || 'subject'}.`
+
+            }
+
+        }
+
+
+        // Existing subjects retain their IDs
+
+        subjects.push({
+
+            component_id:
+                card.dataset.componentId || null,
+
+            subject_name: name,
+
+            max_marks: max,
+
+            pass_mark: pass
+
+        })
+
+    }
+
+
+    return {
+
+        subjects,
+
+        total,
+
+        valid: error === '',
+
+        error
+
+    }
+
+}
+
+
+// Validate examination settings
+
+function validateForm() {
+
+    const grand = Number(grandTotal.value)
+
+    const overallPass = Number(overallPassMark.value)
+
+    const subjectData = readSubjects()
+
+
+    const validGrand =
+
+        grandTotal.value !== '' &&
+        Number.isFinite(grand) &&
+        grand > 0
+
+
+    if (validGrand) {
+
+        overallPassMark.max = String(grand)
+
+    } else {
+
+        overallPassMark.removeAttribute('max')
+
+    }
+
+
+    const validOverallPass =
+
+        overallPassMark.value !== '' &&
+        Number.isFinite(overallPass) &&
+        overallPass >= 0 &&
+        overallPass <= grand
+
+
+    const totalMatches =
+
+        validGrand &&
+        Math.abs(subjectData.total - grand) < 0.00000001
+
+
+    // Display live grand total
+
+    subjectTotal.textContent =
+
+        `${formatNumber(subjectData.total)} / ${validGrand ? formatNumber(grand) : '—'}`
+
+
+    // Validation messages
+
+    if (!validGrand) {
+
+        totalValidation.textContent =
+            'Enter a valid examination grand total.'
+
+        totalValidation.className =
+            'validation-message invalid'
+
+    } else if (!validOverallPass) {
+
+        totalValidation.textContent =
+            'Overall pass mark must be between zero and grand total.'
+
+        totalValidation.className =
+            'validation-message invalid'
+
+    } else if (!subjectData.valid) {
+
+        totalValidation.textContent =
+            subjectData.error
+
+        totalValidation.className =
+            'validation-message invalid'
+
+    } else if (!totalMatches) {
+
+        totalValidation.textContent =
+            `Subject maximum marks must add up to ${formatNumber(grand)}.`
+
+        totalValidation.className =
+            'validation-message invalid'
+
+    } else {
+
+        totalValidation.textContent =
+            'Grand total matches subject maximum marks.'
+
+        totalValidation.className =
+            'validation-message valid'
+
+    }
+
+
+    const passingMethod = document.querySelector(
+        'input[name="passingMethod"]:checked'
+    )?.value
+
+
+    const validMethod = [
+
+        'OVERALL_AND_SUBJECTS',
+
+        'OVERALL_ONLY'
+
+    ].includes(passingMethod)
+
+
+    const valid =
+
+        examName.value.trim() !== '' &&
+        validGrand &&
+        validOverallPass &&
+        subjectData.valid &&
+        totalMatches &&
+        validMethod
+
+
+    saveBtn.disabled =
+
+        !ready ||
+        saving ||
+        saved ||
+        !valid
+
+
+    return {
+
+        valid,
+
+        grand,
+
+        overallPass,
+
+        passingMethod,
+
+        subjects: subjectData.subjects
+
+    }
+
+}
+
+
+// Load existing examination
+
+async function loadExam() {
+
+    try {
+
+        if (!examId) {
+
+            throw new Error(
+                'Examination ID is missing.'
+            )
+
+        }
+
+
+        // Verify teacher authentication
+
+        const { data: userData, error: userError } =
+            await supabase.auth.getUser()
+
+        if (userError || !userData?.user) {
+
+            window.location.replace('login.html')
+
+            return
+
+        }
+
+
+        // Verify authorized teacher
+
+        const { data: teacher, error: teacherError } =
+            await supabase
+                .from('teachers')
+                .select('teacher_id')
+                .eq('auth_id', userData.user.id)
+                .maybeSingle()
+
+        if (teacherError) throw teacherError
+
+        if (!teacher) {
+
+            throw new Error(
+                'Access denied. Authorized teachers only.'
+            )
+
+        }
+
+
+        // Load examination settings
+
+        const { data: exam, error: examError } =
+            await supabase
+                .from('examinations')
+                .select(`
+                    exam_id,
+                    exam_name,
+                    status,
+                    grand_total,
+                    overall_pass_mark,
+                    passing_method
+                `)
+                .eq('exam_id', examId)
+                .maybeSingle()
+
+        if (examError) throw examError
+
+        if (!exam) {
+
+            throw new Error('Examination not found.')
+
+        }
+
+
+        document.getElementById('examTitle')
+            .textContent = exam.exam_name
+
+
+        // Restrict editing to draft examinations
+
+        if (exam.status !== 'DRAFT') {
+
+            throw new Error(
+                'Unpublish this examination before editing its settings.'
+            )
+
+        }
+
+
+        const status =
+            document.getElementById('examStatus')
+
+        status.textContent = exam.status
+
+        status.hidden = false
+
+
+        // Fill existing examination details
+
+        examName.value = exam.exam_name
+
+        grandTotal.value = exam.grand_total
+
+        overallPassMark.value = exam.overall_pass_mark
+
+
+        // Select existing passing method
+
+        document.querySelectorAll(
+            'input[name="passingMethod"]'
+        ).forEach(input => {
+
+            input.checked =
+                input.value === exam.passing_method
+
+        })
+
+
+        // Count existing student results
+
+        const { count, error: countError } =
+            await supabase
+                .from('student_results')
+                .select('result_id', {
+                    count: 'exact',
+                    head: true
+                })
+                .eq('exam_id', examId)
+
+        if (countError) throw countError
+
+        if (count === null) {
+
+            throw new Error(
+                'Unable to verify existing student results.'
+            )
+
+        }
+
+        hasResults = count > 0
+
+
+        // Protect subjects containing student results
+
+        if (hasResults) {
+
+            protectionNotice.textContent =
+
+                `This examination contains ${count} student result(s). ` +
+
+                'You can edit subject details and passing criteria, ' +
+
+                'but cannot add or remove subjects. Maximum marks cannot ' +
+
+                'be reduced below existing student marks.'
+
+            protectionNotice.hidden = false
+
+        }
+
+
+        // Load existing subjects
+
+        const { data: subjects, error: subjectError } =
+            await supabase
+                .from('exam_components')
+                .select(`
+                    component_id,
+                    component_name,
+                    max_marks,
+                    pass_mark,
+                    sort_order
+                `)
+                .eq('exam_id', examId)
+                .order('sort_order', {
+                    ascending: true
+                })
+
+        if (subjectError) throw subjectError
+
+
+        subjectsList.replaceChildren()
+
+        if (!subjects || subjects.length === 0) {
+
+            if (hasResults) {
+
+                throw new Error(
+                    'This examination has results but no subjects.'
+                )
+
+            }
+
+            addSubject()
+
+        } else {
+
+            subjects.forEach(subject => {
+
+                addSubject(
+
+                    subject.component_id,
+
+                    subject.component_name,
+
+                    subject.max_marks,
+
+                    subject.pass_mark
+
+                )
+
+            })
+
+        }
+
+
+        updateSubjectNumbers()
+
+        ready = true
+
+        loadingMessage.hidden = true
+
+        form.hidden = false
+
+        validateForm()
+
+
+    } catch (error) {
+
+        console.error('Loading error:', error)
+
+        loadingMessage.textContent =
+            error.message || 'Unable to load examination.'
+
+        loadingMessage.className = 'message error'
+
+        form.hidden = true
+
+        ready = false
+
+    }
+
+}
+
+
+// Add new subject
+
+addSubjectBtn.addEventListener('click', () => {
+
+    if (!ready || saving || saved || hasResults) return
+
+    addSubject()
+
+})
+
+
+// Revalidate when settings change
+
+examName.addEventListener('input', validateForm)
+
+grandTotal.addEventListener('input', validateForm)
+
+overallPassMark.addEventListener('input', validateForm)
+
+
+document.querySelectorAll(
+    'input[name="passingMethod"]'
+).forEach(input => {
+
+    input.addEventListener('change', validateForm)
+
+})
+
+
+// Save examination changes
+
+form.addEventListener('submit', async event => {
+
+    event.preventDefault()
+
+    if (!ready || saving || saved) return
+
+    showMessage('')
+
+
+    const validation = validateForm()
+
+    if (!validation.valid) {
+
+        showMessage(
+            'Please complete all settings correctly.',
+            'error'
+        )
+
+        return
+
+    }
+
+
+    const name = examName.value.trim()
+
+    const methodLabel =
+
+        validation.passingMethod === 'OVERALL_AND_SUBJECTS'
+
+            ? 'Overall + Subject-wise Pass'
+
+            : 'Overall Pass Only'
+
+
+    // Confirm changes
+
+    const confirmed = confirm(
+
+        `Save changes to "${name}"?\n\n` +
+
+        `Grand Total: ${validation.grand}\n` +
+
+        `Overall Pass Mark: ${validation.overallPass}\n` +
+
+        `Subjects: ${validation.subjects.length}\n` +
+
+        `Passing Method: ${methodLabel}\n\n` +
+
+        'Updated passing criteria may change existing student results.'
+
+    )
+
+    if (!confirmed) return
+
+
+    // Prevent multiple submissions
+
+    saving = true
+
+    formFields.disabled = true
+
+    saveBtn.disabled = true
+
+    saveBtn.textContent = 'Saving Changes...'
+
+    showMessage('Updating examination settings...')
+
+
+    try {
+
+        const { data, error } = await supabase.rpc(
+
+            'update_exam_with_subjects',
+
+            {
+
+                p_exam_id: examId,
+
+                p_exam_name: name,
+
+                p_grand_total: validation.grand,
+
+                p_overall_pass_mark: validation.overallPass,
+
+                p_passing_method: validation.passingMethod,
+
+                p_subjects: validation.subjects
+
+            }
+
+        )
+
+
+        if (error) throw error
+
+        if (data !== true) {
+
+            throw new Error(
+                'Examination settings could not be updated.'
+            )
+
+        }
+
+
+        saved = true
+
+        showMessage(
+            'Examination settings updated successfully!',
+            'success'
+        )
+
+        alert('Examination updated successfully!')
+
+        window.location.replace('exams.html')
+
+
+    } catch (error) {
+
+        console.error('Update error:', error)
+
+        showMessage(
+            'Unable to save changes: ' + error.message,
+            'error'
+        )
+
+
+    } finally {
+
+        saving = false
+
+        formFields.disabled = saved
+
+        saveBtn.textContent = saved
+            ? 'Changes Saved'
+            : 'Save Changes'
+
+        updateSubjectNumbers()
+
+        validateForm()
+
+    }
+
+})
+
+
+// Start loading
+
+loadExam()
+
+</script>
+
+</body>
+</html>

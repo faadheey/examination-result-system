@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Examination Performance</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; padding: 25px 15px; font-family: Arial, sans-serif; background: #f3f5fa; color: #17213b; }
+.container { max-width: 1100px; margin: auto; }
+.back-button { display: inline-block; padding: 11px 18px; background: #12244a; color: white; border-radius: 7px; text-decoration: none; margin-bottom: 20px; }
+.header { background: #12244a; color: white; padding: 25px; border-radius: 12px; margin-bottom: 22px; }
+.header h1 { margin: 0 0 10px; font-size: 28px; }
+.header p { margin: 5px 0; color: #dce4f5; }
+.status { display: inline-block; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+.header .draft { background: #fff2d8; color: #996000; }
+.header .published { background: #e2f6e9; color: #16834a; }
+.card { background: white; padding: 24px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,.05); margin-bottom: 20px; }
+h2 { font-size: 20px; margin: 0 0 16px; color: #12244a; }
+.metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.metric { padding: 16px; border: 1px solid #e5e8ef; border-radius: 8px; min-width: 0; }
+.metric span { display: block; font-size: 13px; color: #68738b; margin-bottom: 9px; }
+.metric strong { display: block; font-size: 23px; overflow-wrap: anywhere; }
+.pass { color: #16834a; } .fail { color: #d32f2f; } .incomplete { color: #996000; }
+.note { font-size: 13px; line-height: 1.6; color: #68738b; margin: 12px 0 0; }
+.distribution { display: flex; height: 15px; overflow: hidden; border-radius: 8px; background: #e5e8ef; margin: 18px 0 12px; }
+.distribution span { display: block; height: 100%; }
+#passBar { background: #16834a; } #failBar { background: #d32f2f; } #incompleteBar { background: #c18b2c; }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; }
+.legend span::before { content: ''; width: 9px; height: 9px; display: inline-block; border-radius: 2px; background: currentColor; margin-right: 6px; }
+.table-wrapper { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 620px; }
+th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e5e8ef; white-space: nowrap; }
+th { background: #12244a; color: white; font-size: 13px; }
+td { font-size: 14px; }
+tr:hover td { background: #f8f9fc; }
+.subject-average { min-width: 120px; }
+progress { width: 100%; height: 9px; accent-color: #4263a0; display: block; margin-top: 6px; }
+.message { color: #68738b; text-align: center; line-height: 1.5; }
+.error { color: #d32f2f; }
+@media (max-width: 700px) { .metrics { grid-template-columns: repeat(2,minmax(0,1fr)); } .card { padding: 15px; } .header { padding: 20px; } .header h1 { font-size: 24px; } .metric { padding: 12px; } .metric strong { font-size: 20px; } }
+</style>
+</head>
+<body>
+<div class="container">
+<a href="exams.html" class="back-button">← Back to Examinations</a>
+<header class="header">
+<h1>Examination Performance</h1>
+<p id="examName">Loading examination...</p>
+<p id="examStatus"></p>
+<p id="examSettings"></p>
+</header>
+<p id="message" class="message" role="status">Loading performance...</p>
+<main id="report" hidden>
+<section class="card">
+<h2>Overall Performance</h2>
+<div class="metrics">
+<div class="metric"><span>Total Students</span><strong id="totalCount">—</strong></div>
+<div class="metric"><span>Passed</span><strong class="pass" id="passCount">—</strong></div>
+<div class="metric"><span>Failed</span><strong class="fail" id="failCount">—</strong></div>
+<div class="metric"><span>Incomplete</span><strong class="incomplete" id="incompleteCount">—</strong></div>
+<div class="metric"><span>Pass Percentage</span><strong id="passRate">—</strong></div>
+<div class="metric"><span>Average Percentage</span><strong id="averagePercentage">—</strong></div>
+<div class="metric"><span>Highest Total</span><strong id="highestTotal">—</strong></div>
+<div class="metric"><span>Average Total</span><strong id="averageTotal">—</strong></div>
+</div>
+<div class="distribution" aria-hidden="true"><span id="passBar"></span><span id="failBar"></span><span id="incompleteBar"></span></div>
+<div class="legend"><span class="pass">Pass</span><span class="fail">Fail</span><span class="incomplete">Incomplete</span></div>
+<p class="note" id="summaryNote"></p>
+</section>
+<section class="card">
+<h2>Subject-wise Performance</h2>
+<div class="table-wrapper"><table><thead><tr><th>Subject</th><th>Max. marks</th><th>Pass mark</th><th>Average marks</th><th>Highest marks</th><th>Subject pass %</th></tr></thead><tbody id="subjectTable"></tbody></table></div>
+<p class="note">Subject statistics use complete results only. Subject pass percentage is calculated only where an individual pass mark is enabled.</p>
+</section>
+<section class="card">
+<h2>Top Ranked Students</h2>
+<div class="table-wrapper"><table><thead><tr><th>Rank</th><th>Student name</th><th>Register number</th><th>Total</th><th>Percentage</th><th>Result</th></tr></thead><tbody id="rankTable"></tbody></table></div>
+<p class="note">First three distinct ranks, including all ties. Ranks follow the examination's existing pass-priority ranking; failed students can appear when fewer than three passing ranks exist.</p>
+</section>
+</main>
+</div>
+<script type="module">
+import { supabase } from '../js/supabase.js';
+const $ = id => document.getElementById(id);
+const examId = new URLSearchParams(window.location.search).get('exam');
+const fmt = n => n == null || !Number.isFinite(Number(n)) ? '—' : Number(n).toLocaleString('en-IN', {maximumFractionDigits: 2});
+const pct = n => n == null || !Number.isFinite(Number(n)) ? '—' : Number(n).toFixed(2) + '%';
+const average = values => values.length ? values.reduce((a,b) => a+b, 0)/values.length : null;
+const highest = values => values.length ? values.reduce((a,b) => Math.max(a,b)) : null;
+const text = (id, value) => { $(id).textContent = value; };
+const score = (value, maximum) => value == null ? '—' : `${fmt(value)} / ${fmt(maximum)}`;
+function cell(row, value, className) {
+    const td = document.createElement('td');
+    td.textContent = value ?? '—';
+    if (className) td.className = className;
+    row.appendChild(td);
+    return td;
+}
+function emptyRow(tbody, message) {
+    const row = document.createElement('tr');
+    const td = cell(row, message, 'message');
+    td.colSpan = 6;
+    tbody.appendChild(row);
+}
+function renderReport(data) {
+    const exam = data.exam;
+    const students = data.students;
+    const subjects = data.subjects;
+    if (!exam || !Array.isArray(students) || !Array.isArray(subjects)) throw new Error('Unexpected examination response.');
+    const max = Number(exam.grand_total);
+    const complete = students.filter(s => s.is_complete === true && ['PASS','FAIL'].includes(s.result_status) && s.total_marks != null && Number.isFinite(Number(s.total_marks)));
+    const passes = complete.filter(s => s.result_status === 'PASS').length;
+    const fails = complete.length - passes;
+    const incomplete = students.length - complete.length;
+    const totals = complete.map(s => Number(s.total_marks));
+    const mean = average(totals);
+    text('examName', exam.exam_name);
+    text('examStatus', 'Status: ' + exam.status);
+    $('examStatus').className = 'status ' + (exam.status === 'PUBLISHED' ? 'published' : 'draft');
+    text('examSettings', `Grand total: ${fmt(exam.grand_total)} · Overall pass mark: ${fmt(exam.overall_pass_mark)} · ${exam.passing_method === 'OVERALL_AND_SUBJECTS' ? 'Overall + subject validation' : exam.passing_method === 'OVERALL_ONLY' ? 'Overall validation only' : 'Unknown passing method'}`);
+    text('totalCount', students.length); text('passCount', passes); text('failCount', fails); text('incompleteCount', incomplete);
+    text('passRate', pct(complete.length ? passes/complete.length*100 : null));
+    text('averagePercentage', pct(mean != null && max > 0 && Number.isFinite(max) ? mean/max*100 : null));
+    text('highestTotal', score(highest(totals), max)); text('averageTotal', score(mean, max));
+    for (const [id,count] of [['passBar',passes],['failBar',fails],['incompleteBar',incomplete]]) $(id).style.width = (students.length ? count/students.length*100 : 0) + '%';
+    text('summaryNote', `Pass percentage, averages and highest total use the ${complete.length} complete result(s) only. The distribution bar includes all ${students.length} student(s), including incomplete results.`);
+    const subjectTable = $('subjectTable'); subjectTable.replaceChildren();
+    if (!subjects.length) emptyRow(subjectTable, 'No subjects configured.');
+    for (const sub of subjects) {
+        const records = complete.map(s => (s.subject_marks || []).find(m => m.component_id === sub.component_id)).filter(m => m && m.marks_obtained != null && Number.isFinite(Number(m.marks_obtained)));
+        const marks = records.map(m => Number(m.marks_obtained));
+        const meanMark = average(marks);
+        const row = document.createElement('tr');
+        cell(row, sub.subject_name); cell(row, fmt(sub.max_marks)); cell(row, sub.pass_mark == null ? 'Not enabled' : fmt(sub.pass_mark));
+        const avgCell = cell(row, fmt(meanMark), 'subject-average');
+        if (meanMark != null && Number(sub.max_marks) > 0 && Number.isFinite(Number(sub.max_marks))) {
+            const bar = document.createElement('progress'); bar.max = Number(sub.max_marks); bar.value = meanMark; bar.setAttribute('aria-label', `${sub.subject_name} average marks`); avgCell.appendChild(bar);
+        }
+        cell(row, fmt(highest(marks)));
+        cell(row, sub.pass_mark == null ? 'Not enabled' : pct(records.length ? records.filter(m => m.subject_result === 'PASS').length/records.length*100 : null));
+        subjectTable.appendChild(row);
+    }
+    const rankTable = $('rankTable'); rankTable.replaceChildren();
+    const ranked = complete.filter(s => s.rank != null && Number.isFinite(Number(s.rank))).sort((a,b) => Number(a.rank)-Number(b.rank) || String(a.register_no || '').localeCompare(String(b.register_no || ''), undefined, {numeric:true}));
+    const topRanks = new Set([...new Set(ranked.map(s => Number(s.rank)))].slice(0,3));
+    if (!ranked.length) emptyRow(rankTable, 'No complete ranked results yet.');
+    for (const s of ranked.filter(s => topRanks.has(Number(s.rank)))) {
+        const row = document.createElement('tr');
+        cell(row,s.rank); cell(row,s.student_name); cell(row,s.register_no); cell(row,score(s.total_marks,max)); cell(row,pct(s.percentage)); cell(row,s.result_status,s.result_status === 'PASS' ? 'pass' : 'fail'); rankTable.appendChild(row);
+    }
+    $('report').hidden = false;
+    $('message').hidden = true;
+}
+async function load() {
+    try {
+        if (!examId) throw new Error('Please open this page from the examination list.');
+        const { data, error } = await supabase.rpc('get_exam_student_results', {p_exam_id: examId});
+        if (error) throw error;
+        if (!data) throw new Error('No examination data received.');
+        renderReport(data);
+    } catch (error) {
+        $('report').hidden = true;
+        $('message').hidden = false;
+        $('message').className = 'message error';
+        text('examName','Unable to load examination');
+        text('message','Unable to load performance. ' + (error.message || 'Please try again.'));
+        console.error('Performance loading error:', error);
+    }
+}
+load();
+</script>
+</body>
+</html>

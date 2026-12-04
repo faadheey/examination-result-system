@@ -1,12 +1,12 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Marksheet</title>
+    <title>Student Examination Result</title>
 
     <style>
+
         * {
             box-sizing: border-box;
         }
@@ -20,38 +20,55 @@
         }
 
         .container {
-            max-width: 750px;
-            margin: 25px auto;
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .header {
+            background: #12244a;
+            color: white;
+            padding: 28px;
+            border-radius: 12px;
+            margin-bottom: 22px;
+            text-align: center;
+        }
+
+        .header h1 {
+            margin: 0 0 12px;
+            font-size: 27px;
+        }
+
+        .header p {
+            color: #dce4f5;
+            margin: 8px 0;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
         }
 
         .card {
             background: white;
-            padding: 30px;
-            border-radius: 14px;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.07);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
             margin-bottom: 20px;
         }
 
-        h1, h2 {
-            text-align: center;
+        .card h2 {
+            color: #12244a;
+            font-size: 21px;
             margin-top: 0;
         }
 
-        h1 {
-            color: #12244a;
-            font-size: 27px;
-        }
-
-        .subtitle {
-            text-align: center;
-            color: #68738b;
-            margin-bottom: 25px;
+        .verification-card {
+            max-width: 500px;
+            margin: auto;
         }
 
         label {
             display: block;
+            font-size: 14px;
             font-weight: bold;
-            margin: 16px 0 7px;
+            margin: 18px 0 8px;
         }
 
         input {
@@ -60,19 +77,36 @@
             border: 1px solid #ccd2df;
             border-radius: 7px;
             font-size: 16px;
+            color: #17213b;
         }
 
-        button {
+        input:focus {
+            outline: 2px solid #12244a;
+            outline-offset: 1px;
+        }
+
+        .btn {
+            display: block;
             width: 100%;
             padding: 14px;
-            margin-top: 22px;
             border: none;
             border-radius: 7px;
-            background: #12244a;
-            color: white;
-            font-size: 16px;
+            text-decoration: none;
+            text-align: center;
+            font-size: 15px;
             font-weight: bold;
             cursor: pointer;
+        }
+
+        .verify-button {
+            background: #12244a;
+            color: white;
+            margin-top: 24px;
+        }
+
+        .secondary-button {
+            background: #e5e8ef;
+            color: #12244a;
         }
 
         button:disabled {
@@ -80,50 +114,47 @@
             cursor: not-allowed;
         }
 
-        .message {
-            text-align: center;
-            margin-top: 15px;
-            font-weight: bold;
+        .back-button {
+            display: inline-block;
+            background: #12244a;
+            color: white;
+            padding: 12px 18px;
+            border-radius: 7px;
+            text-decoration: none;
+            margin-bottom: 20px;
         }
 
-        .error {
-            color: #d32f2f;
-        }
 
-        .success {
-            color: #16834a;
-        }
+        /* STUDENT DETAILS */
 
-        .exam-name {
-            text-align: center;
-            color: #e88732;
-            font-size: 21px;
-            font-weight: bold;
-            margin-bottom: 25px;
-        }
-
-        .student-info {
+        .student-details {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 15px;
-            margin-bottom: 25px;
         }
 
-        .info-item {
+        .detail-item {
             background: #f3f5fa;
-            padding: 13px;
-            border-radius: 7px;
+            padding: 15px;
+            border-radius: 8px;
+            min-width: 0;
         }
 
-        .info-item small {
+        .detail-label {
             display: block;
+            font-size: 12px;
             color: #68738b;
-            margin-bottom: 6px;
+            margin-bottom: 8px;
         }
 
-        .info-item strong {
+        .detail-value {
+            font-weight: bold;
+            font-size: 16px;
             overflow-wrap: anywhere;
         }
+
+
+        /* SUBJECT MARKS TABLE */
 
         .table-wrapper {
             overflow-x: auto;
@@ -132,13 +163,13 @@
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 15px;
+            font-size: 14px;
         }
 
         th, td {
-            padding: 13px;
+            padding: 15px 12px;
             border-bottom: 1px solid #e5e8ef;
-            text-align: left;
+            text-align: center;
         }
 
         th {
@@ -146,24 +177,75 @@
             color: white;
         }
 
-        .total {
-            font-size: 20px;
+        th:first-child,
+        td:first-child {
+            text-align: left;
+            overflow-wrap: anywhere;
+        }
+
+        tbody tr:nth-child(even) {
+            background: #f8f9fc;
+        }
+
+        .total-row {
+            background: #edf1f8;
             font-weight: bold;
-            text-align: right;
+            color: #12244a;
+        }
+
+        .subject-result {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 11px;
+        }
+
+
+        /* COMPACT RESULT SUMMARY */
+
+        .result-summary {
             margin-top: 20px;
         }
 
-        .result-status {
+        .result-totals {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 22px;
+            color: #12244a;
+        }
+
+        .result-totals strong {
+            font-weight: 900;
+        }
+
+
+        /* FINAL EXAMINATION RESULT */
+
+        .final-result {
+            padding: 14px;
+            border-radius: 10px;
             text-align: center;
-            font-size: 27px;
+            margin-top: 13px;
+        }
+
+        .result-label {
+            font-size: 13px;
             font-weight: bold;
-            padding: 16px;
-            border-radius: 8px;
-            margin-top: 20px;
+            letter-spacing: 1px;
+        }
+
+        .result-value {
+            font-size: 34px;
+            font-weight: bold;
+            margin-top: 10px;
         }
 
         .pass {
-            background: #e4f7ec;
+            background: #e2f6e9;
             color: #16834a;
         }
 
@@ -172,334 +254,1734 @@
             color: #d32f2f;
         }
 
-        .back-link {
-            display: block;
+
+        /* OVERALL PASS MARK NOTE */
+
+        .pass-note {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 6px;
+            color: #68738b;
+            font-size: 12px;
+            line-height: 1.6;
             text-align: center;
-            color: #12244a;
-            margin-top: 20px;
-            text-decoration: none;
+            margin: 12px 0 0;
+        }
+
+        .info-icon {
+            width: 14px;
+            height: 14px;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+
+        /* MESSAGES */
+
+        .success {
+            color: #16834a;
+        }
+
+        .error {
+            color: #d32f2f;
+        }
+
+        .message {
+            text-align: center;
+            font-size: 14px;
+            font-weight: bold;
+            margin: 18px 0 0;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .message:empty {
+            display: none;
+        }
+
+        .help-text {
+            font-size: 14px;
+            color: #68738b;
+            line-height: 1.7;
+        }
+
+
+        /* ACTION BUTTONS */
+
+        .buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .print-button {
+            background: #12244a;
+            color: white;
         }
 
         [hidden] {
             display: none !important;
         }
 
-        @media (max-width: 500px) {
-            .card {
-                padding: 20px;
+
+        /* MOBILE RESPONSIVE DESIGN */
+
+        @media (max-width: 550px) {
+
+            body {
+                padding: 15px 10px;
             }
 
-            .student-info {
+            .header {
+                padding: 22px 15px;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .card {
+                padding: 18px;
+            }
+
+            .student-details {
+                gap: 10px;
+            }
+
+            .detail-item {
+                padding: 12px;
+            }
+
+            .detail-value {
+                font-size: 14px;
+            }
+
+            th, td {
+                padding: 12px 9px;
+                font-size: 12px;
+            }
+
+            .result-totals {
+                font-size: 16px;
+            }
+
+            .final-result {
+                padding: 15px;
+            }
+
+            .result-value {
+                font-size: 26px;
+            }
+
+            .pass-note {
+                font-size: 11px;
+            }
+
+            .buttons {
                 grid-template-columns: 1fr;
             }
+
         }
+
+
+        /* A4 PRINT SETTINGS */
+
+        @page {
+            size: A4 portrait;
+            margin: 12mm;
+        }
+
+        @media print {
+
+            * {
+                print-color-adjust: exact !important;
+                -webkit-print-color-adjust: exact !important;
+            }
+
+            body {
+                background: white;
+                margin: 0;
+                padding: 0;
+                font-size: 11pt;
+            }
+
+            .container {
+                max-width: none;
+                width: 100%;
+                margin: 0;
+            }
+
+            .no-print,
+            #verificationSection {
+                display: none !important;
+            }
+
+            .header {
+                padding: 16px;
+                margin-bottom: 12px;
+                border-radius: 8px;
+                break-inside: avoid;
+            }
+
+            .header h1 {
+                font-size: 21px;
+                margin: 0 0 6px;
+            }
+
+            .header p {
+                font-size: 13px;
+                margin: 3px 0;
+            }
+
+            .card {
+                padding: 14px;
+                margin-bottom: 12px;
+                box-shadow: none;
+                border: 1px solid #dce1ea;
+                border-radius: 8px;
+            }
+
+            .card h2 {
+                font-size: 16px;
+                margin: 0 0 12px;
+                break-after: avoid;
+            }
+
+            .student-card {
+                break-inside: avoid;
+            }
+
+            .student-details {
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+
+            .detail-item {
+                padding: 10px;
+            }
+
+            .detail-label {
+                font-size: 10px;
+                margin-bottom: 4px;
+            }
+
+            .detail-value {
+                font-size: 13px;
+            }
+
+            .table-wrapper {
+                overflow: visible;
+            }
+
+            table {
+                width: 100%;
+                font-size: 12px;
+            }
+
+            th, td {
+                padding: 9px 7px;
+                font-size: 12px;
+            }
+
+            thead {
+                display: table-header-group;
+            }
+
+            tfoot {
+                display: table-row-group;
+            }
+
+            tr {
+                break-inside: avoid;
+            }
+
+            .subject-result {
+                padding: 4px 7px;
+                font-size: 10px;
+            }
+
+            .result-summary {
+                margin-top: 14px;
+                break-inside: avoid;
+            }
+
+            .result-totals {
+                font-size: 13px;
+            }
+
+            .final-result {
+                padding: 15px;
+                margin-top: 12px;
+            }
+
+            .result-label {
+                font-size: 11px;
+            }
+
+            .result-value {
+                font-size: 28px;
+                margin-top: 6px;
+            }
+
+            .pass-note {
+                font-size: 10px;
+                margin-top: 8px;
+            }
+
+        }
+
+
+        /* TEMPORARY RANK CELEBRATION (not part of marksheet) */
+        #rankCelebration {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            max-width: none;
+            max-height: none;
+            margin: 0;
+            padding: 16px;
+            border: 0;
+            background: transparent;
+            color: #17213b;
+            overflow: auto;
+        }
+        #rankCelebration[open] {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #rankCelebration::backdrop { background: rgba(12, 24, 48, .72); }
+        body.celebration-open { overflow: hidden; }
+        .celebration-panel {
+            --metal: #d4af37;
+            --metal-dark: #86620c;
+            --metal-light: #fff4cf;
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 400px;
+            max-height: calc(100% - 4px);
+            overflow: auto;
+            padding: 26px 24px 24px;
+            background: white;
+            border: 2px solid var(--metal);
+            border-radius: 20px;
+            box-shadow: 0 16px 50px rgba(0,0,0,.25);
+            text-align: center;
+            animation: celebration-appear .4s ease-out both;
+        }
+        .celebration-panel[data-rank="2"] {
+            --metal: #a4b0c0;
+            --metal-dark: #4b5b70;
+            --metal-light: #eef2f7;
+        }
+        .celebration-panel[data-rank="3"] {
+            --metal: #b87946;
+            --metal-dark: #884820;
+            --metal-light: #ffeddf;
+        }
+        .trophy-circle {
+            display: flex;
+            width: 116px;
+            height: 116px;
+            margin: 0 auto 16px;
+            border-radius: 50%;
+            align-items: center;
+            justify-content: center;
+            background: var(--metal-light);
+        }
+        .trophy-circle svg { width: 86px; height: 86px; }
+        #celebrationTitle { margin: 0 0 12px; font-size: 27px; color: var(--metal-dark); }
+        #celebrationName { margin: 0 0 10px; font-size: 18px; font-weight: bold; overflow-wrap: anywhere; }
+        .celebration-intro { margin: 8px 0 4px; font-size: 15px; }
+        #celebrationRank { margin: 5px 0 14px; font-size: 36px; font-weight: 900; color: var(--metal-dark); }
+        .celebration-note { font-size: 14px; line-height: 1.55; color: #68738b; margin: 0 0 20px; }
+        #celebrationContinue { background: #12244a; color: white; }
+        #celebrationContinue:focus-visible { outline: 3px solid var(--metal); outline-offset: 3px; }
+        #celebrationCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            pointer-events: none;
+        }
+        @keyframes celebration-appear {
+            from { opacity: 0; transform: translateY(14px) scale(.91); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .celebration-panel { animation: none; }
+            #celebrationCanvas { display: none; }
+        }
+        @media (max-width: 550px) {
+            .celebration-panel { padding: 22px 18px; }
+            #celebrationTitle { font-size: 24px; }
+            #celebrationRank { font-size: 32px; }
+        }
+        @media print {
+            #rankCelebration, #celebrationCanvas { display: none !important; }
+            body.celebration-open { overflow: visible; }
+        }
+
     </style>
+
 </head>
 
 <body>
 
 <div class="container">
 
-    <div class="card" id="verificationCard">
+    <a href="examinations.html"
+       class="back-button no-print">
 
-        <h1>Student Result Portal</h1>
+        ← Back to Examinations
 
-        <p class="subtitle">
-            Enter your details to view your examination result.
-        </p>
-
-        <div class="exam-name" id="examName">
-            Loading examination...
-        </div>
-
-        <form id="verificationForm">
-
-            <label for="registerNo">Register Number</label>
-            <input
-                type="text"
-                id="registerNo"
-                required
-                autocomplete="off"
-                placeholder="Enter your register number"
-            >
-
-            <label for="dateOfBirth">Date of Birth</label>
-            <input
-                type="date"
-                id="dateOfBirth"
-                required
-            >
-
-            <button type="submit" id="verifyButton">
-                Verify & View Result
-            </button>
-
-            <p class="message" id="message"></p>
-
-        </form>
-
-        <a href="examinations.html" class="back-link">
-            ← Back to Examinations
-        </a>
-
-    </div>
+    </a>
 
 
-    <div class="card" id="marksheet" hidden>
+    <!-- STUDENT VERIFICATION SECTION -->
 
-        <h1>EXAMINATION MARKSHEET</h1>
+    <section id="verificationSection">
 
-        <div class="exam-name" id="markExamName"></div>
+        <div class="header">
 
-        <div class="student-info">
+            <h1>Student Result Portal</h1>
 
-            <div class="info-item">
-                <small>Student Name</small>
-                <strong id="studentName"></strong>
-            </div>
-
-            <div class="info-item">
-                <small>Register Number</small>
-                <strong id="markRegisterNo"></strong>
-            </div>
-
-            <div class="info-item">
-                <small>Father's Name</small>
-                <strong id="fatherName"></strong>
-            </div>
-
-            <div class="info-item">
-                <small>Date of Birth</small>
-                <strong id="markDOB"></strong>
-            </div>
+            <p id="examTitle">
+                Loading examination...
+            </p>
 
         </div>
 
-        <h2>Marks Details</h2>
 
-        <div class="table-wrapper">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Subject / Component</th>
-                        <th>Maximum Marks</th>
-                        <th>Pass Mark</th>
-                        <th>Marks Obtained</th>
-                    </tr>
-                </thead>
+        <div class="card verification-card">
 
-                <tbody id="marksTable"></tbody>
-            </table>
+            <h2>Verify Student Details</h2>
+
+            <p class="help-text">
+
+                Enter your register number and date of birth
+                to view your examination result.
+
+            </p>
+
+
+            <form id="verificationForm">
+
+                <label for="registerNo">
+                    Register Number
+                </label>
+
+                <input
+                    type="text"
+                    id="registerNo"
+                    placeholder="Enter register number"
+                    autocomplete="off"
+                    required
+                >
+
+
+                <label for="dateOfBirth">
+                    Date of Birth
+                </label>
+
+                <input
+                    type="date"
+                    id="dateOfBirth"
+                    required
+                >
+
+
+                <button
+                    type="submit"
+                    id="verifyBtn"
+                    class="btn verify-button"
+                    disabled
+                >
+                    Verify & View Result
+                </button>
+
+
+                <p id="message"
+                   class="message"
+                   role="status">
+                </p>
+
+            </form>
+
         </div>
 
-        <div class="total" id="totalMarks"></div>
+    </section>
 
-        <div class="result-status" id="resultStatus"></div>
 
-        <button type="button" id="backButton">
-            Back to Verification
-        </button>
 
-    </div>
+    <!-- STUDENT MARKSHEET -->
+
+    <section id="marksheet" hidden>
+
+
+        <!-- MARKSHEET HEADER -->
+
+        <div class="header">
+
+            <h1>EXAMINATION MARKSHEET</h1>
+
+            <p id="markExamName"></p>
+
+        </div>
+
+
+
+        <!-- SECTION 1: STUDENT DETAILS -->
+
+        <div class="card student-card">
+
+            <h2>Student Details</h2>
+
+            <div class="student-details">
+
+                <div class="detail-item">
+
+                    <span class="detail-label">
+                        Student Name
+                    </span>
+
+                    <span class="detail-value"
+                          id="studentName">
+                    </span>
+
+                </div>
+
+
+                <div class="detail-item">
+
+                    <span class="detail-label">
+                        Register Number
+                    </span>
+
+                    <span class="detail-value"
+                          id="markRegisterNo">
+                    </span>
+
+                </div>
+
+
+                <div class="detail-item">
+
+                    <span class="detail-label">
+                        Date of Birth
+                    </span>
+
+                    <span class="detail-value"
+                          id="markDOB">
+                    </span>
+
+                </div>
+
+
+                <div class="detail-item">
+
+                    <span class="detail-label">
+                        Father's Name
+                    </span>
+
+                    <span class="detail-value"
+                          id="fatherName">
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- SECTION 2: SUBJECT MARKS AND RESULT -->
+
+        <div class="card marks-card">
+
+            <h2>Subject Marks</h2>
+
+
+            <!-- SUBJECT MARKS TABLE -->
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead id="marksTableHead">
+                    </thead>
+
+                    <tbody id="marksTableBody">
+                    </tbody>
+
+                    <tfoot id="marksTableFoot">
+                    </tfoot>
+
+                </table>
+
+            </div>
+
+
+
+            <!-- COMPACT RESULT SUMMARY -->
+
+            <div class="result-summary">
+
+
+                <!-- GRAND TOTAL AND PERCENTAGE -->
+
+                <div class="result-totals">
+
+                    <div>
+
+                        Grand Total:
+
+                        <strong id="grandTotal"></strong>
+
+                    </div>
+
+
+                    <div>
+
+                        Percentage:
+
+                        <strong id="percentage"></strong>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- FINAL EXAMINATION RESULT -->
+
+                <div class="final-result"
+                     id="finalResult">
+
+                    <div class="result-label">
+
+                        FINAL EXAMINATION RESULT
+
+                    </div>
+
+                    <div class="result-value"
+                         id="resultStatus">
+                    </div>
+
+                </div>
+
+
+
+                <!-- MINIMUM OVERALL PASS MARK -->
+
+                <p class="pass-note">
+
+                    <svg
+                        class="info-icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        aria-hidden="true"
+                    >
+                        <circle cx="12"
+                                cy="12"
+                                r="10">
+                        </circle>
+
+                        <path d="M12 11v5"></path>
+
+                        <path d="M12 7h.01"></path>
+                    </svg>
+
+                    <span id="overallPassNote"></span>
+
+                </p>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- ACTION BUTTONS -->
+
+        <div class="card no-print">
+
+            <div class="buttons">
+
+                <button
+                    type="button"
+                    class="btn print-button"
+                    id="printBtn"
+                >
+
+                    Print Marksheet
+
+                </button>
+
+
+                <button
+                    type="button"
+                    class="btn secondary-button"
+                    id="anotherResultBtn"
+                >
+
+                    Check Another Result
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
 
 </div>
 
 
+
+<!-- TEMPORARY RANK CELEBRATION -->
+<dialog id="rankCelebration" class="no-print"
+        aria-labelledby="celebrationTitle" aria-describedby="celebrationName celebrationRank celebrationNote">
+    <div class="celebration-panel" id="celebrationPanel" data-rank="1">
+        <div class="trophy-circle" aria-hidden="true">
+            <svg viewBox="0 0 100 100" focusable="false">
+                <path d="M28 19H12v12c0 16 11 22 24 24M72 19h16v12c0 16-11 22-24 24"
+                      fill="none" stroke="var(--metal)" stroke-width="7" stroke-linejoin="round"/>
+                <path d="M26 10h48v24c0 17-10 28-20 31v12h12v10H34V77h12V65C36 62 26 51 26 34Z"
+                      fill="var(--metal)" stroke="var(--metal-dark)" stroke-width="1.5"/>
+                <path d="M33 17v18c0 7 3 14 8 19" fill="none" stroke="white" opacity=".55" stroke-width="4" stroke-linecap="round"/>
+                <text id="trophyNumber" x="53" y="44" text-anchor="middle"
+                      font-size="25" font-weight="bold" fill="var(--metal-dark)">1</text>
+            </svg>
+        </div>
+        <h2 id="celebrationTitle">Congratulations!</h2>
+        <p id="celebrationName"></p>
+        <p class="celebration-intro">You have secured</p>
+        <p id="celebrationRank"></p>
+        <p class="celebration-note" id="celebrationNote">Your hard work has paid off.<br>Keep up the excellent work!</p>
+        <button type="button" class="btn" id="celebrationContinue" autofocus>Continue to Marksheet</button>
+    </div>
+    <canvas id="celebrationCanvas" aria-hidden="true"></canvas>
+</dialog>
+
 <script type="module">
 
-    import { supabase } from '../js/supabase.js';
+import { supabase } from '../js/supabase.js'
 
-    const params = new URLSearchParams(window.location.search);
-    const examId = params.get('exam');
 
-    const examNameElement = document.getElementById('examName');
-    const messageElement = document.getElementById('message');
-    const verifyButton = document.getElementById('verifyButton');
+// Get examination ID from URL
 
-    const verificationForm = document.getElementById('verificationForm');
-    const verificationCard = document.getElementById('verificationCard');
-    const marksheet = document.getElementById('marksheet');
+const examId = new URLSearchParams(
+    window.location.search
+).get('exam')
 
-    let validExam = false;
 
-    function showMessage(message, type) {
-        messageElement.textContent = message;
-        messageElement.className = 'message ' + type;
+
+// HTML elements
+
+const verificationSection =
+    document.getElementById('verificationSection')
+
+const verificationForm =
+    document.getElementById('verificationForm')
+
+const marksheet =
+    document.getElementById('marksheet')
+
+const examTitle =
+    document.getElementById('examTitle')
+
+const registerNoInput =
+    document.getElementById('registerNo')
+
+const dobInput =
+    document.getElementById('dateOfBirth')
+
+const verifyBtn =
+    document.getElementById('verifyBtn')
+
+const message =
+    document.getElementById('message')
+
+const marksTableHead =
+    document.getElementById('marksTableHead')
+
+const marksTableBody =
+    document.getElementById('marksTableBody')
+
+const marksTableFoot =
+    document.getElementById('marksTableFoot')
+
+
+
+let validExam = false
+
+let verifying = false
+
+
+
+// Prevent future dates of birth
+
+const today = new Date()
+
+dobInput.max = [
+
+    today.getFullYear(),
+
+    String(today.getMonth() + 1).padStart(2, '0'),
+
+    String(today.getDate()).padStart(2, '0')
+
+].join('-')
+
+
+
+// Display messages
+
+function showMessage(text, type = '') {
+
+    message.textContent = text
+
+    message.className = 'message ' + type
+
+}
+
+
+
+// Format marks
+
+function formatNumber(value) {
+
+    if (value === null || value === undefined) {
+
+        return ''
+
     }
 
-    function formatDate(dateString) {
-        if (!dateString) return '-';
+    return String(Number(value))
 
-        const parts = dateString.split('-');
+}
 
-        if (parts.length !== 3) return dateString;
 
-        return `${parts[2]}-${parts[1]}-${parts[0]}`;
-    }
 
-    async function loadExam() {
+// Format date of birth
+
+function formatDate(value) {
+
+    if (!value) return '—'
+
+    const parts = value.split('-')
+
+    if (parts.length !== 3) return value
+
+    return `${parts[2]}-${parts[1]}-${parts[0]}`
+
+}
+
+
+
+// Set element text safely
+
+function setText(id, value) {
+
+    document.getElementById(id).textContent =
+        value ?? ''
+
+}
+
+
+
+// Load published examination
+
+async function loadExam() {
+
+    validExam = false
+
+    verifyBtn.disabled = true
+
+
+    try {
 
         if (!examId) {
-            examNameElement.textContent = 'Invalid examination link';
-            verifyButton.disabled = true;
-            return;
+
+            throw new Error(
+                'Invalid examination link.'
+            )
+
         }
+
 
         const { data, error } = await supabase
-            .from('examinations')
-            .select('exam_name')
-            .eq('exam_id', examId)
-            .eq('status', 'PUBLISHED')
-            .maybeSingle();
 
-        if (error || !data) {
-            examNameElement.textContent = 'Examination not available';
-            verifyButton.disabled = true;
-            return;
+            .from('examinations')
+
+            .select('exam_name')
+
+            .eq('exam_id', examId)
+
+            .eq('status', 'PUBLISHED')
+
+            .maybeSingle()
+
+
+        if (error) throw error
+
+
+        if (!data) {
+
+            throw new Error(
+                'This examination is not currently available.'
+            )
+
         }
 
-        examNameElement.textContent = data.exam_name;
-        validExam = true;
+
+        examTitle.textContent = data.exam_name
+
+        validExam = true
+
+        verifyBtn.disabled = verifying
+
+
+    } catch (error) {
+
+        console.error(
+            'Examination loading error:',
+            error
+        )
+
+        examTitle.textContent =
+            'Examination unavailable'
+
+        showMessage(
+
+            'This examination is not available. Please return to the examination list.',
+
+            'error'
+
+        )
+
     }
 
-    verificationForm.addEventListener('submit', async function(event) {
+}
 
-        event.preventDefault();
 
-        if (!validExam) {
-            showMessage('This examination is not available.', 'error');
-            return;
-        }
 
-        const registerNo = document
-            .getElementById('registerNo')
-            .value.trim();
+// Verify student details
 
-        const dateOfBirth = document
-            .getElementById('dateOfBirth')
-            .value;
+verificationForm.addEventListener(
+    'submit',
+    async event => {
+
+        event.preventDefault()
+
+
+        if (!validExam || verifying) return
+
+
+        showMessage('')
+
+
+        const registerNo =
+            registerNoInput.value.trim()
+
+        const dateOfBirth =
+            dobInput.value
+
 
         if (!registerNo || !dateOfBirth) {
-            showMessage('Please enter all details.', 'error');
-            return;
+
+            showMessage(
+
+                'Please enter your register number and date of birth.',
+
+                'error'
+
+            )
+
+            return
+
         }
 
-        verifyButton.disabled = true;
-        verifyButton.textContent = 'Verifying...';
 
-        showMessage('', '');
+        // Prevent simultaneous requests
+
+        verifying = true
+
+        verifyBtn.disabled = true
+
+        registerNoInput.disabled = true
+
+        dobInput.disabled = true
+
+        verifyBtn.textContent = 'Verifying...'
+
+
 
         try {
 
-            const { data, error } = await supabase.rpc(
-                'get_student_result',
-                {
-                    p_exam_id: examId,
-                    p_register_no: registerNo,
-                    p_date_of_birth: dateOfBirth
-                }
-            );
+            // Retrieve result from Supabase
 
-            if (error) {
-                throw error;
-            }
+            const { data, error } = await supabase.rpc(
+
+                'get_student_result_with_rank',
+
+                {
+
+                    p_exam_id: examId,
+
+                    p_register_no: registerNo,
+
+                    p_date_of_birth: dateOfBirth
+
+                }
+
+            )
+
+
+            if (error) throw error
+
 
             if (!data) {
+
                 showMessage(
-                    'No result found. Please check your register number and date of birth.',
+
+                    'No result available. Please check your details and try again.',
+
                     'error'
-                );
-                return;
+
+                )
+
+                return
+
             }
 
-            displayMarksheet(data);
+
+
+            // Validate returned marksheet
+
+            if (
+
+                !Array.isArray(data.components) ||
+
+                data.components.length === 0 ||
+
+                !['PASS', 'FAIL'].includes(
+                    data.result_status
+                ) ||
+
+                ![
+                    'OVERALL_AND_SUBJECTS',
+                    'OVERALL_ONLY'
+                ].includes(data.passing_method)
+
+            ) {
+
+                throw new Error(
+                    'Invalid marksheet data.'
+                )
+
+            }
+
+
+
+            // Display marksheet
+
+            displayMarksheet(data)
+
+            // Celebration is optional: never block a valid marksheet.
+            try {
+                showRankCelebration(data)
+            } catch (celebrationError) {
+                closeRankCelebration()
+                console.warn('Rank celebration unavailable:', celebrationError)
+            }
+
+
+            // Clear verification details
+
+            verificationForm.reset()
+
+
 
         } catch (error) {
 
-            console.error('Result verification error:', error);
+            console.error(
+                'Result verification error:',
+                error
+            )
 
             showMessage(
-                'Unable to retrieve the result. Please try again.',
+
+                'Unable to retrieve the result. Please try again later.',
+
                 'error'
-            );
+
+            )
+
 
         } finally {
 
-            verifyButton.disabled = false;
-            verifyButton.textContent = 'Verify & View Result';
+            verifying = false
+
+            verifyBtn.disabled = !validExam
+
+            registerNoInput.disabled = false
+
+            dobInput.disabled = false
+
+            verifyBtn.textContent =
+                'Verify & View Result'
 
         }
 
-    });
+    }
+
+)
 
 
-    function displayMarksheet(data) {
 
-        document.getElementById('markExamName').textContent =
-            data.exam_name || '';
+// Create table cell safely
 
-        document.getElementById('studentName').textContent =
-            data.student_name || '';
+function createCell(value, tag = 'td') {
 
-        document.getElementById('markRegisterNo').textContent =
-            data.register_no || '';
+    const cell = document.createElement(tag)
 
-        document.getElementById('fatherName').textContent =
-            data.father_name || '-';
+    cell.textContent = value ?? ''
 
-        document.getElementById('markDOB').textContent =
-            formatDate(data.date_of_birth);
+    return cell
 
-        const table = document.getElementById('marksTable');
+}
 
-        table.replaceChildren();
 
-        (data.components || []).forEach(component => {
 
-            const row = document.createElement('tr');
+// Display subject marks table
 
-            [
-                component.component_name,
-                component.max_marks,
-                component.pass_mark,
-                component.marks_obtained
-            ].forEach(value => {
+function renderSubjectTable(subjects, data) {
 
-                const cell = document.createElement('td');
-                cell.textContent = value ?? '-';
-                row.appendChild(cell);
+    marksTableHead.replaceChildren()
 
-            });
+    marksTableBody.replaceChildren()
 
-            table.appendChild(row);
+    marksTableFoot.replaceChildren()
 
-        });
 
-        document.getElementById('totalMarks').textContent =
-            `Total: ${data.total_marks} / ${data.maximum_marks}`;
 
-        const statusElement = document.getElementById('resultStatus');
+    // Check whether individual pass validation exists
 
-        statusElement.textContent = data.result_status;
+    const hasIndividualPass = subjects.some(
 
-        statusElement.className =
-            'result-status ' +
-            (data.result_status === 'PASS' ? 'pass' : 'fail');
+        subject =>
+            subject.pass_mark !== null &&
+            subject.pass_mark !== undefined
 
-        verificationCard.hidden = true;
-        marksheet.hidden = false;
+    )
+
+
+
+    // Dynamic table headings
+
+    const headings = [
+
+        'Subject',
+
+        'Maximum Marks'
+
+    ]
+
+
+    if (hasIndividualPass) {
+
+        headings.push('Pass Mark')
 
     }
 
 
-    document.getElementById('backButton').addEventListener('click', function() {
+    headings.push('Marks Obtained')
 
-        marksheet.hidden = true;
-        verificationCard.hidden = false;
 
-    });
+    if (hasIndividualPass) {
 
-    loadExam();
+        headings.push('Result')
+
+    }
+
+
+
+    // Create table header
+
+    const headerRow = document.createElement('tr')
+
+
+    headings.forEach(heading => {
+
+        const cell = createCell(heading, 'th')
+
+        cell.scope = 'col'
+
+        headerRow.appendChild(cell)
+
+    })
+
+
+    marksTableHead.appendChild(headerRow)
+
+
+
+    // Create individual subject rows
+
+    subjects.forEach(subject => {
+
+        const row = document.createElement('tr')
+
+
+        // Subject name
+
+        row.appendChild(
+
+            createCell(
+
+                subject.subject_name ??
+                subject.component_name
+
+            )
+
+        )
+
+
+        // Maximum marks
+
+        row.appendChild(
+
+            createCell(
+
+                formatNumber(subject.max_marks)
+
+            )
+
+        )
+
+
+        // Optional pass mark
+
+        if (hasIndividualPass) {
+
+            row.appendChild(
+
+                createCell(
+
+                    formatNumber(subject.pass_mark)
+
+                )
+
+            )
+
+        }
+
+
+        // Marks obtained
+
+        row.appendChild(
+
+            createCell(
+
+                formatNumber(subject.marks_obtained)
+
+            )
+
+        )
+
+
+
+        // Optional subject-wise PASS / FAIL
+
+        if (hasIndividualPass) {
+
+            const resultCell =
+                document.createElement('td')
+
+
+            if (
+
+                subject.pass_mark !== null &&
+
+                subject.pass_mark !== undefined &&
+
+                ['PASS', 'FAIL'].includes(
+                    subject.subject_result
+                )
+
+            ) {
+
+                const result =
+                    document.createElement('span')
+
+
+                result.textContent =
+                    subject.subject_result
+
+
+                result.className =
+
+                    'subject-result ' +
+
+                    (
+
+                        subject.subject_result === 'PASS'
+
+                            ? 'pass'
+
+                            : 'fail'
+
+                    )
+
+
+                resultCell.appendChild(result)
+
+            }
+
+
+            row.appendChild(resultCell)
+
+        }
+
+
+        marksTableBody.appendChild(row)
+
+    })
+
+
+
+    // TOTAL ROW
+    // Keep the label as "Total", not "Grand Total"
+
+    const totalRow = document.createElement('tr')
+
+    totalRow.className = 'total-row'
+
+
+    const totalLabel = createCell('Total', 'th')
+
+    totalLabel.scope = 'row'
+
+    totalLabel.style.background = 'transparent'
+
+    totalLabel.style.color = 'inherit'
+
+    totalRow.appendChild(totalLabel)
+
+
+
+    // Total maximum marks
+
+    totalRow.appendChild(
+
+        createCell(
+
+            formatNumber(data.grand_total)
+
+        )
+
+    )
+
+
+
+    // Empty pass mark cell
+
+    if (hasIndividualPass) {
+
+        totalRow.appendChild(createCell(''))
+
+    }
+
+
+
+    // Total marks obtained
+
+    totalRow.appendChild(
+
+        createCell(
+
+            formatNumber(data.total_marks)
+
+        )
+
+    )
+
+
+
+    // Empty subject result cell
+
+    if (hasIndividualPass) {
+
+        totalRow.appendChild(createCell(''))
+
+    }
+
+
+    marksTableFoot.appendChild(totalRow)
+
+}
+
+
+
+// Display complete student marksheet
+
+function displayMarksheet(data) {
+
+
+    // Examination and student details
+
+    setText('markExamName', data.exam_name)
+
+    setText('studentName', data.student_name)
+
+    setText('markRegisterNo', data.register_no)
+
+    setText('markDOB', formatDate(data.date_of_birth))
+
+    setText('fatherName', data.father_name || '—')
+
+
+
+    // Subject marks and Total row
+
+    renderSubjectTable(data.components, data)
+
+
+
+    // Grand total - simple text below table
+
+    setText(
+
+        'grandTotal',
+
+        `${formatNumber(data.total_marks)} / ${formatNumber(data.grand_total)}`
+
+    )
+
+
+
+    // Percentage - simple text below table
+
+    setText(
+
+        'percentage',
+
+        `${formatNumber(data.percentage)}%`
+
+    )
+
+
+
+    // Official final result from Supabase
+
+    const finalResult =
+        document.getElementById('finalResult')
+
+
+    setText(
+
+        'resultStatus',
+
+        data.result_status
+
+    )
+
+
+    finalResult.className =
+
+        'final-result ' +
+
+        (
+
+            data.result_status === 'PASS'
+
+                ? 'pass'
+
+                : 'fail'
+
+        )
+
+
+
+    // Minimum overall pass mark note
+
+    setText(
+
+        'overallPassNote',
+
+        `Minimum overall pass mark: ${formatNumber(data.overall_pass_mark)} out of ${formatNumber(data.grand_total)}.`
+
+    )
+
+
+
+    // Show marksheet
+
+    verificationSection.hidden = true
+
+    marksheet.hidden = false
+
+    window.scrollTo(0, 0)
+
+}
+
+
+
+// Temporary rank celebration. Only the verified student's rank is returned.
+const rankDialog = document.getElementById('rankCelebration')
+const rankPanel = document.getElementById('celebrationPanel')
+const celebrationCanvas = document.getElementById('celebrationCanvas')
+const celebrationContinue = document.getElementById('celebrationContinue')
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+let confettiFrame = 0
+
+function stopConfetti() {
+    if (confettiFrame) cancelAnimationFrame(confettiFrame)
+    confettiFrame = 0
+    const ctx = celebrationCanvas.getContext('2d')
+    if (ctx) ctx.clearRect(0, 0, celebrationCanvas.width, celebrationCanvas.height)
+}
+
+function playConfetti() {
+    stopConfetti()
+    if (reducedMotion.matches) return
+    const ctx = celebrationCanvas.getContext('2d')
+    if (!ctx) return
+
+    const colors = ['#d4af37', '#f4c95d', '#9caabd', '#bc7742', '#4c83e6', '#2ab77c', '#ed719c']
+    const particles = []
+    const ratio = Math.min(window.devicePixelRatio || 1, 2)
+    let width = 0, height = 0
+    function resize() {
+        const w = celebrationCanvas.clientWidth
+        const h = celebrationCanvas.clientHeight
+        if (w !== width || h !== height) {
+            width = w; height = h
+            celebrationCanvas.width = Math.max(1, Math.round(w * ratio))
+            celebrationCanvas.height = Math.max(1, Math.round(h * ratio))
+        }
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
+    }
+    resize()
+    if (!width || !height) return
+    // Two simultaneous bursts, with a second smaller burst from each side.
+    for (const side of [-1, 1]) {
+        for (let i = 0; i < 76; i++) {
+            particles.push({
+                x: side === 1 ? 0 : width,
+                y: height * (.68 + Math.random() * .16),
+                vx: side * (width * (.16 + Math.random() * .6) + 75),
+                vy: -(height * (.34 + Math.random() * .42) + 65),
+                gravity: Math.max(350, height * 1.08),
+                size: 4 + Math.random() * 6,
+                angle: Math.random() * Math.PI * 2,
+                spin: (Math.random() - .5) * 12,
+                delay: i < 54 ? Math.random() * .16 : .55 + Math.random() * .22,
+                color: colors[i % colors.length]
+            })
+        }
+    }
+    let start = null, previous = null
+    function draw(now) {
+        if (!rankDialog.open || reducedMotion.matches) { stopConfetti(); return }
+        if (start === null) { start = now; previous = now }
+        const elapsed = (now - start) / 1000
+        const dt = Math.min((now - previous) / 1000, .05)
+        previous = now
+        resize()
+        ctx.clearRect(0, 0, width, height)
+        for (const p of particles) {
+            if (elapsed < p.delay) continue
+            p.x += p.vx * dt
+            p.y += p.vy * dt
+            p.vy += p.gravity * dt
+            p.vx *= Math.exp(-.7 * dt)
+            p.angle += p.spin * dt
+            ctx.save()
+            ctx.translate(p.x, p.y)
+            ctx.rotate(p.angle)
+            ctx.globalAlpha = Math.max(0, Math.min(1, (3.2 - elapsed) / .65))
+            ctx.fillStyle = p.color
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 1.45)
+            ctx.restore()
+        }
+        if (elapsed < 3.2) confettiFrame = requestAnimationFrame(draw)
+        else stopConfetti()
+    }
+    confettiFrame = requestAnimationFrame(draw)
+}
+
+function closeRankCelebration() {
+    stopConfetti()
+    if (rankDialog.open) rankDialog.close()
+    document.body.classList.remove('celebration-open')
+    // Do not retain a previous student's name or rank in the popup.
+    setText('celebrationName', '')
+    setText('celebrationRank', '')
+    setText('trophyNumber', '')
+    rankPanel.dataset.rank = '1'
+}
+
+function showRankCelebration(data) {
+    closeRankCelebration()
+    const rank = Number(data.celebration_rank)
+    if (data.result_status !== 'PASS' || ![1, 2, 3].includes(rank)) return
+    // Older browsers without native dialog still display the normal marksheet.
+    if (typeof rankDialog.showModal !== 'function') return
+    rankPanel.dataset.rank = String(rank)
+    setText('trophyNumber', rank)
+    setText('celebrationName', data.student_name)
+    setText('celebrationRank', ['1st Rank', '2nd Rank', '3rd Rank'][rank - 1])
+    rankDialog.showModal()
+    document.body.classList.add('celebration-open')
+    celebrationContinue.focus()
+    playConfetti()
+}
+
+celebrationContinue.addEventListener('click', () => {
+    closeRankCelebration()
+    document.getElementById('printBtn').focus({preventScroll: true})
+})
+rankDialog.addEventListener('cancel', event => {
+    event.preventDefault()
+    closeRankCelebration()
+    document.getElementById('printBtn').focus({preventScroll: true})
+})
+
+// Clear previously displayed student information
+
+function clearMarksheet() {
+
+    closeRankCelebration()
+
+    marksheet.hidden = true
+
+
+    const fields = [
+
+        'markExamName',
+
+        'studentName',
+
+        'markRegisterNo',
+
+        'markDOB',
+
+        'fatherName',
+
+        'grandTotal',
+
+        'percentage',
+
+        'resultStatus',
+
+        'overallPassNote'
+
+    ]
+
+
+    fields.forEach(id => setText(id, ''))
+
+
+    marksTableHead.replaceChildren()
+
+    marksTableBody.replaceChildren()
+
+    marksTableFoot.replaceChildren()
+
+
+    document.getElementById(
+        'finalResult'
+    ).className = 'final-result'
+
+}
+
+
+
+// Check another student's result
+
+document.getElementById(
+    'anotherResultBtn'
+).addEventListener('click', async () => {
+
+    clearMarksheet()
+
+    verificationForm.reset()
+
+    showMessage('')
+
+    verificationSection.hidden = false
+
+    window.scrollTo(0, 0)
+
+
+
+    // Recheck examination publication status
+
+    await loadExam()
+
+
+    if (validExam) {
+
+        registerNoInput.focus()
+
+    }
+
+})
+
+
+
+// Print marksheet
+
+document.getElementById(
+    'printBtn'
+).addEventListener('click', () => {
+
+    if (!marksheet.hidden) {
+
+        window.print()
+
+    }
+
+})
+
+
+
+// Clear student details if browser restores
+// the page from history
+
+window.addEventListener('pageshow', event => {
+
+    if (event.persisted) {
+
+        clearMarksheet()
+
+        verificationForm.reset()
+
+        verificationSection.hidden = false
+
+        showMessage('')
+
+        loadExam()
+
+    }
+
+})
+
+
+
+// Start page
+
+loadExam()
 
 </script>
 

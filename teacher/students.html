@@ -1,0 +1,438 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Management</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px 15px;
+            font-family: Arial, sans-serif;
+            background: #f3f5fa;
+            color: #17213b;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .header {
+            background: #12244a;
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 22px;
+        }
+
+        .header h1 {
+            margin: 0 0 10px;
+        }
+
+        .header p {
+            margin: 5px 0;
+            color: #dce4f5;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .count {
+            font-weight: bold;
+            color: #12244a;
+        }
+
+        .search {
+            padding: 12px;
+            width: 300px;
+            max-width: 100%;
+            border: 1px solid #ccd2df;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th, td {
+            padding: 14px 12px;
+            border-bottom: 1px solid #e5e8ef;
+            text-align: left;
+        }
+
+        th {
+            background: #12244a;
+            color: white;
+            white-space: nowrap;
+        }
+
+        tr:hover td {
+            background: #f8f9fc;
+        }
+
+        .message {
+            text-align: center;
+            padding: 20px;
+            color: #68738b;
+        }
+
+        .error {
+            color: #d32f2f;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .draft {
+            background: #fff2d8;
+            color: #996000;
+        }
+
+        .published {
+            background: #e2f6e9;
+            color: #16834a;
+        }
+
+        .back-button {
+            display: inline-block;
+            padding: 11px 18px;
+            background: #12244a;
+            color: white;
+            border-radius: 7px;
+            text-decoration: none;
+            margin-bottom: 20px;
+        }
+
+        .edit-button {
+            display: inline-block;
+            padding: 8px 14px;
+            background: #12244a;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        .edit-button:hover {
+            background: #e88732;
+        }
+
+        .locked-label {
+            color: #996000;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        @media (max-width: 600px) {
+            .card {
+                padding: 15px;
+            }
+
+            .header {
+                padding: 20px;
+            }
+
+            .search {
+                width: 100%;
+            }
+        }
+        .table-wrapper { max-height: 65vh; overflow: auto; }
+        th { position: sticky; top: 0; z-index: 1; }
+        td { white-space: nowrap; }
+        .sort { padding: 12px; border: 1px solid #ccd2df; border-radius: 7px; background: white; font-size: 15px; max-width: 100%; }
+        .numeric { text-align: center; }
+        .pass, .success { color: #16834a; font-weight: bold; }
+        .fail { color: #d32f2f; font-weight: bold; }
+        .incomplete { color: #996000; font-weight: bold; }
+        .actions { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+        .actions a, .actions button { text-align: center; }
+        .delete-button { padding: 8px 14px; background: #d32f2f; color: white; border: 0; border-radius: 6px; font-size: 13px; cursor: pointer; }
+        .delete-button:hover { background: #b71c1c; }
+        .delete-button:disabled { opacity: .6; cursor: not-allowed; }
+        .scroll-hint { color: #68738b; font-size: 13px; margin: 0 0 12px; }
+        @media (max-width: 600px) { .sort { width: 100%; } }
+        .header .draft {
+                        color: #996000;
+                    }
+
+                    .header .published {
+                        color: #16834a;
+                    }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a href="exams.html" class="back-button">
+        ← Back to Examinations
+    </a>
+
+    <div class="header">
+        <h1>Student Management</h1>
+        <p id="examName">Loading examination...</p>
+        <p id="examStatus"></p>
+    </div>
+
+    <div class="card">
+
+        <div class="toolbar">
+
+            <div class="count" id="studentCount">
+                Loading students...
+            </div>
+
+            <input
+                type="search"
+                id="searchInput"
+                class="search"
+                aria-label="Search students"
+                placeholder="Search name or register number..."
+            >
+
+            <select id="sortInput" class="sort" aria-label="Sort students">
+                <option value="default">Default order</option>
+                <option value="rank">Rank order</option>
+                <option value="name">Student name (A–Z)</option>
+                <option value="register">Register number</option>
+                <option value="marks">Highest marks</option>
+            </select>
+        </div>
+
+        <p class="scroll-hint">← Scroll horizontally to view all details →</p>
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr id="tableHead">
+                        <th>Sl. No.</th>
+                        <th>Student Name</th>
+                        <th>Register Number</th>
+                        <th>Date of Birth</th>
+                        <th>Father's Name</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="studentTable">
+                    <tr>
+                        <td colspan="6" class="message">
+                            Loading students...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+
+        <p id="message" class="message" role="status" aria-live="polite"></p>
+
+    </div>
+
+</div>
+
+
+<script type="module">
+    import { supabase } from '../js/supabase.js';
+
+    const examId = new URLSearchParams(location.search).get('exam');
+    const examName = document.getElementById('examName');
+    const examStatus = document.getElementById('examStatus');
+    const studentTable = document.getElementById('studentTable');
+    const tableHead = document.getElementById('tableHead');
+    const studentCount = document.getElementById('studentCount');
+    const searchInput = document.getElementById('searchInput');
+    const sortInput = document.getElementById('sortInput');
+    const message = document.getElementById('message');
+    let students = [], subjects = [], exam = null;
+    let busy = false;
+    const collator = new Intl.Collator(undefined, {numeric: true, sensitivity: 'base'});
+
+    function formatDate(dateString) {
+        if (!dateString) return '-';
+        const parts = dateString.split('-');
+        return parts.length === 3 ? `${parts[2]}-${parts[1]}-${parts[0]}` : dateString;
+    }
+    function showMessage(text, type = '') {
+        message.textContent = text;
+        message.className = `message ${type}`;
+    }
+    function addCell(row, value, className = '') {
+        const cell = document.createElement('td');
+        cell.textContent = value ?? '—';
+        cell.className = className;
+        row.appendChild(cell);
+        return cell;
+    }
+    function emptyRow(text) {
+        studentTable.replaceChildren();
+        const row = document.createElement('tr');
+        const cell = addCell(row, text, 'message');
+        cell.colSpan = tableHead.children.length;
+        studentTable.appendChild(row);
+    }
+    function renderHead() {
+        tableHead.replaceChildren();
+        const headings = ['Sl. No.', 'Student Name', 'Register Number', 'Date of Birth', "Father's Name", 'Rank', ...subjects.map(s => `${s.subject_name} (${s.max_marks})`), `Total (${exam.grand_total})`, 'Percentage', 'Result', 'Action'];
+        headings.forEach((heading, index) => {
+            const th = document.createElement('th');
+            th.scope = 'col';
+            th.textContent = heading;
+            if (index >= 5) th.className = 'numeric';
+            tableHead.appendChild(th);
+        });
+    }
+    function renderStudents() {
+        if (!exam) return;
+        const search = searchInput.value.trim().toLowerCase();
+        const list = students.filter(s => [s.student_name, s.register_no].some(v => String(v ?? '').toLowerCase().includes(search)));
+        const byRegister = (a,b) => collator.compare(a.register_no ?? '', b.register_no ?? '');
+        switch (sortInput.value) {
+            case 'rank': list.sort((a,b) => (a.rank ?? Infinity) - (b.rank ?? Infinity) || byRegister(a,b)); break;
+            case 'name': list.sort((a,b) => collator.compare(a.student_name ?? '', b.student_name ?? '') || byRegister(a,b)); break;
+            case 'register': list.sort(byRegister); break;
+            case 'marks': list.sort((a,b) => (b.total_marks ?? -Infinity) - (a.total_marks ?? -Infinity) || byRegister(a,b)); break;
+        }
+        studentCount.textContent = `Total Students: ${list.length} (of ${students.length})`;
+        studentTable.replaceChildren();
+        if (!list.length) {
+            emptyRow(students.length ? 'No matching students found.' : 'No students have been entered for this examination yet.');
+            return;
+        }
+        list.forEach((student, index) => {
+            const row = document.createElement('tr');
+            [index+1, student.student_name, student.register_no, formatDate(student.date_of_birth), student.father_name || '-'].forEach(v => addCell(row,v));
+            addCell(row, student.rank, 'numeric');
+            const marks = new Map((student.subject_marks ?? []).map(m => [m.component_id,m]));
+            subjects.forEach(subject => {
+                const mark = marks.get(subject.component_id);
+                addCell(row, mark?.marks_obtained, 'numeric' + (mark?.subject_result === 'FAIL' ? ' fail' : ''));
+            });
+            const total = addCell(row, student.total_marks == null ? '—' : `${student.total_marks} / ${exam.grand_total}`, 'numeric');
+            total.style.fontWeight = 'bold';
+            addCell(row, student.percentage == null ? '—' : `${Number(student.percentage).toFixed(2)}%`, 'numeric');
+            const result = student.result_status;
+            addCell(row, result, 'numeric ' + (result === 'PASS' ? 'pass' : result === 'FAIL' ? 'fail' : 'incomplete'));
+            const action = addCell(row, '', 'numeric');
+            if (exam.status === 'DRAFT') {
+                const group = document.createElement('div');
+                group.className = 'actions';
+                const edit = document.createElement('a');
+                edit.className = 'edit-button';
+                edit.textContent = 'Edit';
+                edit.href = `edit-student.html?exam=${encodeURIComponent(examId)}&result=${encodeURIComponent(student.result_id)}`;
+                edit.addEventListener('click', e => { if (busy) e.preventDefault(); });
+                const del = document.createElement('button');
+                del.type = 'button';
+                del.className = 'delete-button';
+                del.textContent = 'Delete';
+                del.disabled = busy;
+                del.addEventListener('click', () => deleteResult(student));
+                group.append(edit,del);
+                action.appendChild(group);
+            } else {
+                const locked = document.createElement('span');
+                locked.className = 'locked-label';
+                locked.textContent = exam.status === 'PUBLISHED' ? 'Published' : 'Locked';
+                action.appendChild(locked);
+            }
+            studentTable.appendChild(row);
+        });
+    }
+    async function loadStudents() {
+        if (!examId) throw new Error('Please open this page from the examination list.');
+        const {data, error} = await supabase.rpc('get_exam_student_results', {p_exam_id: examId});
+        if (error) throw error;
+        if (!data?.exam || !Array.isArray(data.subjects) || !Array.isArray(data.students)) throw new Error('Invalid examination response.');
+        exam = data.exam;
+        subjects = data.subjects;
+        students = data.students;
+        examName.textContent = exam.exam_name;
+        examStatus.textContent = 'Status: ' + exam.status;
+        examStatus.className = 'status ' + (exam.status === 'PUBLISHED' ? 'published' : 'draft');
+        renderHead();
+        renderStudents();
+    }
+    async function deleteResult(student) {
+        if (busy || exam?.status !== 'DRAFT') return;
+        if (!confirm(`Are you sure you want to delete this student?\n\n`+`Student Name: ${student.student_name}\n`+`Register Number: (${student.register_no})?\n\n` +` The student's personal details,examination result and all subject marks will be will be permanently deleted.\n\n`+`Other examinations will not be affected.`)) return;
+        busy = true;
+        renderStudents();
+        showMessage('Deleting student result...');
+        let deleted = false;
+        try {
+            const {data,error} = await supabase.rpc('delete_student_result', {p_exam_id:examId,p_result_id:student.result_id});
+            if (error) throw error;
+            if (data !== true) throw new Error('Deletion was not confirmed.');
+            deleted = true;
+            await loadStudents();
+            showMessage('Student result deleted successfully. Ranks updated.', 'success');
+        } catch (error) {
+            console.error(error);
+            if (deleted) {
+                exam = null;
+                students = [];
+                studentCount.textContent = 'Refresh required';
+                emptyRow('Result deleted. Reload the page to update ranks.');
+                showMessage('Deletion succeeded, but refreshing results failed. Please reload the page.', 'error');
+            } else {
+                showMessage('Unable to delete student result: ' + error.message, 'error');
+            }
+        } finally {
+            busy = false;
+            renderStudents();
+        }
+    }
+    searchInput.addEventListener('input', renderStudents);
+    sortInput.addEventListener('change', renderStudents);
+    async function start() {
+        try {
+            const {data,error} = await supabase.auth.getUser();
+            if (error || !data?.user) { location.replace('login.html'); return; }
+            await loadStudents();
+        } catch (error) {
+            console.error(error);
+            examName.textContent = 'Unable to load examination';
+            studentCount.textContent = '';
+            emptyRow('Unable to load students.');
+            showMessage(error.message || 'Unable to load examination.', 'error');
+        }
+    }
+    start();
+</script>
+</body>
+</html>

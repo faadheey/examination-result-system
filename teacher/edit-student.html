@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edit Student Result</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; padding: 25px 15px; font-family: Arial, sans-serif; background: #f3f5fa; color: #17213b; }
+.container { max-width: 800px; margin: auto; }
+.header { background: #12244a; color: white; padding: 25px; border-radius: 12px; margin-bottom: 22px; }
+.header h1 { margin: 0 0 12px; font-size: 28px; }
+.header p { color: #dce4f5; margin: 8px 0; }
+.status { display: inline-block; background: #fff2d8; color: #996000; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+.card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 20px; }
+.card h2 { margin-top: 0; color: #12244a; font-size: 21px; }
+.details-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+label { display: block; font-size: 14px; font-weight: bold; margin-bottom: 8px; }
+input { width: 100%; padding: 12px; border: 1px solid #ccd2df; border-radius: 7px; font-size: 16px; color: #17213b; background: white; }
+input:focus { outline: 2px solid #12244a; outline-offset: 1px; }
+input:disabled { background: #edf0f5; color: #68738b; }
+input.invalid { border-color: #d32f2f; background: #fff5f5; }
+fieldset { border: none; padding: 0; margin: 0; min-width: 0; }
+.subject-row { display: flex; justify-content: space-between; align-items: center; gap: 15px; padding: 18px 0; border-bottom: 1px solid #e5e8ef; }
+.subject-name { font-size: 16px; font-weight: bold; overflow-wrap: anywhere; }
+.subject-info { font-size: 13px; color: #68738b; margin-top: 7px; }
+.subject-result { display: inline-block; padding: 5px 10px; margin-top: 8px; border-radius: 5px; font-size: 11px; font-weight: bold; }
+.mark-field { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.mark-input { width: 95px; text-align: center; }
+.passing-settings { background: #f3f5fa; padding: 15px; border-radius: 8px; margin-bottom: 15px; font-size: 14px; line-height: 1.8; }
+.total-box { background: #f3f5fa; border-radius: 8px; padding: 18px; margin-top: 22px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.total-value { font-size: 25px; font-weight: bold; color: #12244a; }
+.validation-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #e5e8ef; font-size: 14px; }
+.validation-status { font-weight: bold; }
+.result-preview { padding: 14px; text-align: center; margin-top: 15px; border-radius: 8px; font-weight: bold; }
+.pass { background: #e2f6e9; color: #16834a; }
+.fail { background: #fde8e8; color: #d32f2f; }
+.pending { background: #fff2d8; color: #996000; }
+.success { color: #16834a; }
+.error { color: #d32f2f; }
+.muted { color: #68738b; }
+.buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.btn { display: block; width: 100%; padding: 14px; border: none; border-radius: 7px; text-decoration: none; text-align: center; font-size: 15px; font-weight: bold; cursor: pointer; }
+.save-button { background: #16834a; color: white; }
+.cancel-button { background: #e5e8ef; color: #12244a; }
+button:disabled { opacity: 0.6; cursor: not-allowed; }
+.back-button { display: inline-block; background: #12244a; color: white; padding: 12px 18px; border-radius: 7px; text-decoration: none; margin-bottom: 20px; }
+.message { margin: 15px 0; font-weight: bold; text-align: center; overflow-wrap: anywhere; }
+.message:empty { display: none; }
+[hidden] { display: none !important; }
+@media (max-width: 550px) {
+.details-grid { grid-template-columns: 1fr; }
+.card { padding: 18px; }
+.header h1 { font-size: 23px; }
+.buttons { grid-template-columns: 1fr; }
+.mark-input { width: 80px; }
+.total-value { font-size: 22px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+<a href="exams.html" id="backLink" class="back-button">← Back to Students</a>
+<div class="header">
+<h1>Edit Student Result</h1>
+<p id="examTitle">Loading examination...</p>
+<span id="examStatus" class="status" hidden></span>
+</div>
+<p id="loadingMessage" class="message">Loading student details and marks...</p>
+<form id="editForm" hidden novalidate>
+<div class="card">
+<h2>Student Details</h2>
+<fieldset id="detailsFields">
+<div class="details-grid">
+<div><label for="studentName">Student Name</label><input type="text" id="studentName" required></div>
+<div><label for="registerNo">Register Number</label><input type="text" id="registerNo" required></div>
+<div><label for="dateOfBirth">Date of Birth</label><input type="date" id="dateOfBirth" required></div>
+<div><label for="fatherName">Father's Name</label><input type="text" id="fatherName" required></div>
+</div>
+</fieldset>
+</div>
+<div class="card">
+<h2>Marks Details</h2>
+<div class="passing-settings">
+<div><strong>Overall Pass Mark:</strong> <span id="overallPassDisplay"></span></div>
+<div><strong>Passing Method:</strong> <span id="passingMethodDisplay"></span></div>
+</div>
+<fieldset id="marksFields"><div id="marksList"></div></fieldset>
+<div class="total-box"><strong>Grand Total</strong><span id="totalDisplay" class="total-value">0 / 0</span></div>
+<div class="validation-row"><span>Overall Mark Validation</span><span id="overallValidation" class="validation-status muted">Pending</span></div>
+<div id="subjectValidationRow" class="validation-row" hidden><span>Subject-wise Validation</span><span id="subjectValidation" class="validation-status muted">Pending</span></div>
+<div id="resultPreview" class="result-preview pending" aria-live="polite">Enter all subject marks</div>
+</div>
+<div class="card">
+<div class="buttons">
+<button type="submit" id="saveBtn" class="btn save-button" disabled>Save Changes</button>
+<a href="exams.html" id="cancelLink" class="btn cancel-button">Cancel</a>
+</div>
+<p id="message" class="message" role="status"></p>
+</div>
+</form>
+</div>
+<script type="module">
+import { supabase } from '../js/supabase.js';
+
+const params = new URLSearchParams(window.location.search);
+const examId = params.get('exam');
+const resultId = params.get('result');
+const byId = id => document.getElementById(id);
+const form = byId('editForm');
+const loadingMessage = byId('loadingMessage');
+const message = byId('message');
+const studentNameInput = byId('studentName');
+const registerNoInput = byId('registerNo');
+const dobInput = byId('dateOfBirth');
+const fatherNameInput = byId('fatherName');
+const detailsFields = byId('detailsFields');
+const marksFields = byId('marksFields');
+const marksList = byId('marksList');
+const totalDisplay = byId('totalDisplay');
+const overallValidation = byId('overallValidation');
+const subjectValidation = byId('subjectValidation');
+const resultPreview = byId('resultPreview');
+const saveBtn = byId('saveBtn');
+const detailInputs = [studentNameInput, registerNoInput, dobInput, fatherNameInput];
+let examSettings = null;
+let subjects = [];
+const markInputs = new Map();
+const subjectResults = new Map();
+let ready = false;
+let saving = false;
+let saved = false;
+
+const backUrl = examId ? 'students.html?exam=' + encodeURIComponent(examId) : 'exams.html';
+byId('backLink').href = backUrl;
+byId('cancelLink').href = backUrl;
+const today = new Date();
+const localToday = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, '0'), String(today.getDate()).padStart(2, '0')].join('-');
+dobInput.max = localToday;
+
+function showMessage(text, type = '') {
+message.textContent = text;
+message.className = 'message ' + type;
+}
+function formatNumber(value) { return String(Number(value)); }
+function setValidation(element, status) {
+element.textContent = status;
+element.className = 'validation-status ' + (status === 'PASS' ? 'success' : status === 'FAIL' ? 'error' : 'muted');
+}
+
+async function loadStudentResult() {
+try {
+if (!examId || !resultId) throw new Error('Invalid student result link.');
+const { data: userData, error: userError } = await supabase.auth.getUser();
+if (userError || !userData?.user) {
+window.location.replace('login.html');
+return;
+}
+const { data: teacher, error: teacherError } = await supabase.from('teachers').select('teacher_id').eq('auth_id', userData.user.id).maybeSingle();
+if (teacherError) throw teacherError;
+if (!teacher) throw new Error('Access denied. Authorized teachers only.');
+
+const { data: exam, error: examError } = await supabase.from('examinations').select('exam_name, status, grand_total, overall_pass_mark, passing_method').eq('exam_id', examId).maybeSingle();
+if (examError) throw examError;
+if (!exam) throw new Error('Examination not found.');
+byId('examTitle').textContent = exam.exam_name;
+if (exam.status !== 'DRAFT') throw new Error('Unpublish this examination before editing student results.');
+const grand = Number(exam.grand_total);
+const overallPass = Number(exam.overall_pass_mark);
+if (exam.grand_total == null || exam.overall_pass_mark == null || !Number.isFinite(grand) || grand <= 0 || !Number.isFinite(overallPass) || overallPass < 0 || overallPass > grand || !['OVERALL_AND_SUBJECTS', 'OVERALL_ONLY'].includes(exam.passing_method)) {
+throw new Error('Invalid examination passing settings.');
+}
+examSettings = { grandTotal: grand, overallPassMark: overallPass, passingMethod: exam.passing_method };
+byId('examStatus').textContent = exam.status;
+byId('examStatus').hidden = false;
+byId('overallPassDisplay').textContent = formatNumber(overallPass) + ' / ' + formatNumber(grand);
+byId('passingMethodDisplay').textContent = exam.passing_method === 'OVERALL_AND_SUBJECTS' ? 'Overall + Subject-wise Pass' : 'Overall Pass Only';
+
+// Use explicit examination and student IDs to match the new composite foreign key.
+const { data: result, error: resultError } = await supabase.from('student_results').select('result_id, student_id').eq('result_id', resultId).eq('exam_id', examId).maybeSingle();
+if (resultError) throw resultError;
+if (!result) throw new Error('Student result not found.');
+const { data: student, error: studentError } = await supabase.from('students').select('student_name, register_no, date_of_birth, father_name').eq('student_id', result.student_id).eq('exam_id', examId).maybeSingle();
+if (studentError) throw studentError;
+if (!student) throw new Error('Student details not found in this examination.');
+studentNameInput.value = student.student_name || '';
+registerNoInput.value = student.register_no || '';
+dobInput.value = student.date_of_birth || '';
+fatherNameInput.value = student.father_name || '';
+
+// Student personal details are independent for each examination.
+const { data: subjectData, error: subjectError } = await supabase.from('exam_components').select('component_id, component_name, max_marks, pass_mark, sort_order').eq('exam_id', examId).order('sort_order', { ascending: true });
+if (subjectError) throw subjectError;
+subjects = subjectData || [];
+if (!subjects.length) throw new Error('No subjects found for this examination.');
+if (subjects.some(subject => {
+const max = Number(subject.max_marks);
+const pass = subject.pass_mark;
+return subject.max_marks == null || !Number.isFinite(max) || max <= 0 || (pass != null && (!Number.isFinite(Number(pass)) || Number(pass) < 0 || Number(pass) > max));
+})) throw new Error('One or more subjects have invalid marks settings.');
+const maximumTotal = subjects.reduce((sum, subject) => sum + Number(subject.max_marks), 0);
+if (Math.abs(maximumTotal - grand) > 0.00000001) throw new Error('Subject maximum marks do not match the examination grand total. Edit examination settings first.');
+
+const { data: existingMarks, error: marksError } = await supabase.from('component_marks').select('component_id, marks_obtained').eq('result_id', resultId);
+if (marksError) throw marksError;
+const marksMap = new Map((existingMarks || []).map(item => [item.component_id, item.marks_obtained]));
+byId('subjectValidationRow').hidden = !subjects.some(subject => subject.pass_mark != null);
+renderSubjects(marksMap);
+ready = true;
+loadingMessage.hidden = true;
+form.hidden = false;
+calculateResult();
+} catch (error) {
+console.error('Loading error:', error);
+loadingMessage.textContent = error.message || 'Unable to load student result.';
+loadingMessage.className = 'message error';
+form.hidden = true;
+ready = false;
+}
+}
+
+function renderSubjects(marksMap) {
+marksList.replaceChildren();
+markInputs.clear();
+subjectResults.clear();
+subjects.forEach(subject => {
+const row = document.createElement('div');
+row.className = 'subject-row';
+const info = document.createElement('div');
+const label = document.createElement('label');
+label.className = 'subject-name';
+label.textContent = subject.component_name;
+label.htmlFor = 'mark-' + subject.component_id;
+const details = document.createElement('div');
+details.className = 'subject-info';
+details.textContent = 'Maximum: ' + formatNumber(subject.max_marks);
+if (subject.pass_mark != null) details.textContent += ' | Pass mark: ' + formatNumber(subject.pass_mark);
+const individualResult = document.createElement('span');
+individualResult.className = 'subject-result';
+individualResult.hidden = true;
+info.append(label, details, individualResult);
+subjectResults.set(subject.component_id, individualResult);
+const field = document.createElement('div');
+field.className = 'mark-field';
+const input = document.createElement('input');
+input.type = 'number';
+input.id = 'mark-' + subject.component_id;
+input.className = 'mark-input';
+input.min = '0';
+input.max = String(subject.max_marks);
+input.step = '0.01';
+input.required = true;
+input.inputMode = 'decimal';
+input.value = marksMap.get(subject.component_id) ?? '';
+input.addEventListener('input', calculateResult);
+markInputs.set(subject.component_id, input);
+const maximum = document.createElement('span');
+maximum.textContent = '/ ' + formatNumber(subject.max_marks);
+field.append(input, maximum);
+row.append(info, field);
+marksList.appendChild(row);
+});
+}
+
+function detailsComplete() {
+return detailInputs.every(field => field.value.trim() !== '' && field.checkValidity()) && dobInput.value <= localToday;
+}
+function calculateResult() {
+if (!examSettings) { saveBtn.disabled = true; return null; }
+let totalHundredths = 0;
+let complete = true;
+let invalid = false;
+let allSubjectsPassed = true;
+subjects.forEach(subject => {
+const input = markInputs.get(subject.component_id);
+const individualResult = subjectResults.get(subject.component_id);
+input.classList.remove('invalid');
+individualResult.hidden = true;
+if (input.validity.badInput) { invalid = true; input.classList.add('invalid'); return; }
+if (input.value === '') { complete = false; return; }
+const mark = Number(input.value);
+if (!Number.isFinite(mark) || mark < 0 || mark > Number(subject.max_marks) || input.validity.stepMismatch) {
+invalid = true;
+input.classList.add('invalid');
+return;
+}
+totalHundredths += Math.round(mark * 100);
+if (subject.pass_mark != null) {
+const passed = mark >= Number(subject.pass_mark);
+if (!passed) allSubjectsPassed = false;
+individualResult.textContent = passed ? 'PASS' : 'FAIL';
+individualResult.className = 'subject-result ' + (passed ? 'pass' : 'fail');
+individualResult.hidden = false;
+}
+});
+const total = totalHundredths / 100;
+const overallPassed = total >= examSettings.overallPassMark;
+const finalPassed = examSettings.passingMethod === 'OVERALL_AND_SUBJECTS' ? overallPassed && allSubjectsPassed : overallPassed;
+totalDisplay.textContent = (invalid ? '—' : formatNumber(total)) + ' / ' + formatNumber(examSettings.grandTotal);
+setValidation(overallValidation, invalid || !complete ? 'Pending' : overallPassed ? 'PASS' : 'FAIL');
+setValidation(subjectValidation, invalid || !complete ? 'Pending' : allSubjectsPassed ? 'PASS' : 'FAIL');
+if (invalid) {
+resultPreview.textContent = 'Enter marks within the allowed range, with up to two decimal places.';
+resultPreview.className = 'result-preview fail';
+} else if (!complete) {
+resultPreview.textContent = 'Enter all subject marks';
+resultPreview.className = 'result-preview pending';
+} else {
+resultPreview.textContent = 'Final Result Preview: ' + (finalPassed ? 'PASS' : 'FAIL');
+resultPreview.className = 'result-preview ' + (finalPassed ? 'pass' : 'fail');
+}
+saveBtn.disabled = !ready || saving || saved || !detailsComplete() || !subjects.length || invalid || !complete;
+return { total, complete, invalid, overallPassed, allSubjectsPassed, finalPassed };
+}
+
+detailInputs.forEach(input => {
+input.addEventListener('input', calculateResult);
+input.addEventListener('change', calculateResult);
+});
+function validateDetails() {
+for (const field of detailInputs) {
+if (!field.value.trim()) { showMessage('Please complete all student details.', 'error'); field.focus(); return false; }
+if (!field.checkValidity()) { field.reportValidity(); return false; }
+}
+if (dobInput.value > localToday) { showMessage('Date of birth cannot be in the future.', 'error'); return false; }
+return true;
+}
+
+form.addEventListener('submit', async event => {
+event.preventDefault();
+if (!ready || saving || saved) return;
+showMessage('');
+if (!validateDetails()) return;
+const validation = calculateResult();
+if (!validation || validation.invalid || !validation.complete) { showMessage('Please enter valid marks for every subject.', 'error'); return; }
+const studentName = studentNameInput.value.trim();
+const registerNo = registerNoInput.value.trim();
+const dateOfBirth = dobInput.value;
+const fatherName = fatherNameInput.value.trim();
+const marks = subjects.map(subject => ({ component_id: subject.component_id, marks_obtained: Number(markInputs.get(subject.component_id).value) }));
+const confirmed = confirm('Save updated result for "' + studentName + '"?\n\n' + 'Register Number: ' + registerNo + '\n' + 'Grand Total: ' + formatNumber(validation.total) + ' / ' + formatNumber(examSettings.grandTotal) + '\n' + 'Final Result Preview: ' + (validation.finalPassed ? 'PASS' : 'FAIL'));
+if (!confirmed) return;
+saving = true;
+saveBtn.disabled = true;
+detailsFields.disabled = true;
+marksFields.disabled = true;
+saveBtn.textContent = 'Saving Changes...';
+showMessage('Updating student result...');
+try {
+const { data, error } = await supabase.rpc('update_student_result', {
+p_exam_id: examId,
+p_result_id: resultId,
+p_student_name: studentName,
+p_register_no: registerNo,
+p_date_of_birth: dateOfBirth,
+p_father_name: fatherName,
+p_marks: marks
+});
+if (error) throw error;
+if (data !== true) throw new Error('Student result could not be updated.');
+saved = true;
+showMessage('Student result updated successfully!', 'success');
+alert('Student details and marks updated successfully!');
+window.location.replace(backUrl);
+} catch (error) {
+console.error('Update error:', error);
+showMessage('Unable to update result: ' + error.message, 'error');
+} finally {
+saving = false;
+detailsFields.disabled = saved;
+marksFields.disabled = saved;
+saveBtn.textContent = saved ? 'Changes Saved' : 'Save Changes';
+calculateResult();
+}
+});
+loadStudentResult();
+</script>
+</body>
+</html>
